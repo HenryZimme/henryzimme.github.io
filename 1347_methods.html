@@ -148,7 +148,7 @@ orbital modeling.">
 orbit, I applied a light-travel-time correction ($t_{\text{corr}} = t_{\text{obs}} - z/c$) using orbital parameters from Pilecki et al. (2022). This pipeline achieved a residual precision of ~0.01 mag RMS. That is comparable to the amplitude of a low-amplitude non-radial mode, which set the sensitivity floor for what the photometry could plausibly detect.</p>
 
     <figure>
-      <picture><source srcset="assets/figs/OGLE_LMC_CEP_1347_1O_Pulsation_Phased.webp" type="image/webp"><img loading="lazy" src="assets/figs/OGLE_LMC_CEP_1347_1O_Pulsation_Phased.png" alt="Period-folded OGLE I-band light curve of OGLE-LMC-CEP-1347, first overtone mode."></picture>
+      <picture><source srcset="assets/figs/1347_methods/OGLE_LMC_CEP_1347_1O_Pulsation_Phased.webp" type="image/webp"><img loading="lazy" src="assets/figs/1347_methods/OGLE_LMC_CEP_1347_1O_Pulsation_Phased.png" alt="Period-folded OGLE I-band light curve of OGLE-LMC-CEP-1347, first overtone mode."></picture>
       <figcaption>Figure 1: First-overtone (1O) mode phased light curve. The dominant pulsation modes had to be removed before I could look into the residuals.</figcaption>
     </figure>
 
@@ -156,7 +156,7 @@ orbit, I applied a light-travel-time correction ($t_{\text{corr}} = t_{\text{obs
     <p>My initial searches for phase-locked amplitude modulation yielded ambiguous results. However, following Dr. Barry Madore's concerns about marginal detections (which were ultimately validated), I looked deeper into the residual power spectrum. Using simultaneous weighted dual-domain fitting across the OGLE $V$ and $I$ bands, I found a symmetric frequency triplet with a spacing of $\Delta f \approx 0.0074$ c/d. The $\Delta$BIC surface, however, showed significance concentrated at two isolated epochs rather than persisting across the full baseline. That looked like a window function artifact, not a coherent stellar mode.</p>
 
     <figure>
-      <picture><source srcset="assets/figs/CEP-1347_dynamic_spectrum.webp" type="image/webp"><img loading="lazy" src="assets/figs/CEP-1347_dynamic_spectrum.png" alt="Dynamic spectrum of residual frequencies."></picture>
+      <picture><source srcset="assets/figs/1347_methods/CEP-1347_dynamic_spectrum.webp" type="image/webp"><img loading="lazy" src="assets/figs/1347_methods/CEP-1347_dynamic_spectrum.png" alt="Dynamic spectrum of residual frequencies."></picture>
       <figcaption>Figure 2: Dynamic spectrum used to verify the candidate multiplet. The signal's temporal incoherence across the baseline suggested it wasn't necessarily intrinsic to the stellar surface.</figcaption>
     </figure>
 
@@ -164,7 +164,7 @@ orbit, I applied a light-travel-time correction ($t_{\text{corr}} = t_{\text{obs
     <p>Applying Kepler’s Third Law to the system masses ($M_{\text{cep}} = 3.41 \pm 0.08 M_{\odot}$, $M_{\text{comp}} = 1.89 \pm 0.04 M_{\odot}$), I determined an orbital separation of 111 $R_{\odot}$. Using $R_\textrm{cep} = 13.65 R_{\odot}$ from Espinoza-Arancibia & Pilecki (2025), the approximation $\Delta R / R \approx (M_{\text{comp}}/M_{\text{cep}}) \cdot (R_{\textrm{cep}}/a)^3$, I estimated a geometric tidal modulation of ~0.1%. Marginal signals were detected phase-locked with the orbit at a ~3$\sigma$ level, though these remain ambiguous due to potential photometric blending with the companion. The detected power also shows a pronounced asymmetry between the two sidebands (local SNR = 9.2 at $f_1 - f_{\text{orb}}$ versus 5.8 at $f_1 + f_{\text{orb}}$), inconsistent with the symmetric response expected from a genuine tidal modulation and further supporting a non-astrophysical origin.</p>
 
     <figure>
-      <picture><source srcset="assets/figs/CEP_1347_residual_frequency_analysis_orbital.webp" type="image/webp"><img loading="lazy" src="assets/figs/CEP_1347_residual_frequency_analysis_orbital.jpeg" alt="Residual amplitude binned by orbital phase."></picture>
+      <picture><source srcset="assets/figs/1347_methods/CEP_1347_residual_frequency_analysis_orbital.webp" type="image/webp"><img loading="lazy" src="assets/figs/1347_methods/CEP_1347_residual_frequency_analysis_orbital.jpeg" alt="Residual amplitude binned by orbital phase."></picture>
       <figcaption>Figure 3: Lomb-Scargle periodogram of residuals (log-scale) centered on $f_{\text{resid}}$. The absence of coherent power at the orbital sidebands ($f \pm f_{\text{orb}}$) establishes a firm upper limit on tidal interaction. The sensitivity limit ($\sim$14 mmag) is comparable to the predicted 0.1% tidal signal, motivating the transition to spectroscopic velocity diagnostics.</figcaption>
     </figure>
 
@@ -174,7 +174,7 @@ orbit, I applied a light-travel-time correction ($t_{\text{corr}} = t_{\text{obs
     <p>The statistical favorability for the rotational model required a check against the sampling artifacts of the OGLE cadence. I modeled the spectral window using exact timestamps and unit weights. The result  was an explanation stronger than the rotational hypothesis: the candidate splitting $\Delta f \approx 0.0074$ c/d aligned almost perfectly (the dual domain error bars are from a bimodal distribution not well explained by $\mu$ and $\sigma$) with a harmonic of the $1/yr$ ($\approx 0.0027$ c/d) sampling alias.</p>
 
     <figure>
-      <picture><source srcset="assets/figs/CEP-1347_alias_zoomed.webp" type="image/webp"><img loading="lazy" src="assets/figs/CEP-1347_alias_zoomed.png" alt="Spectral window overlay on residual periodogram."></picture>
+      <picture><source srcset="assets/figs/1347_methods/CEP-1347_alias_zoomed.webp" type="image/webp"><img loading="lazy" src="assets/figs/1347_methods/CEP-1347_alias_zoomed.png" alt="Spectral window overlay on residual periodogram."></picture>
       <figcaption>Figure 4: Direct comparison of the residual periodogram and the spectral window. The alignment with the 1/yr aliases confirms that the candidate signal was an observational artifact.</figcaption>
     </figure>
 
