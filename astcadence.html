@@ -185,9 +185,9 @@
     <p>Exposures are most commonly evenly spaced, as exposure times are usually held constant. For asteroids like this one, it is close to the worst choice in terms of period recovery. To explore why cadences alias, I evaluate observing cadences with a fixed number of observations N in an 8 h night, determining which ones suppress aliasing the most across the asteroids we expect to observe.</p>
 
     <h2 id="sec-aliasmass">Alias Mass</h2>
-    <p>For one asteroid and one cadence, we can project the asteroid’s light-curve model onto the exposure times to get a set of brightness measurements, fit a two-harmonic model to those measurements at every trial period, and then turn the residuals into a posterior over period. I define alias mass as the part of that posterior that's more than 5% from the true period.</p>
-    <div class="eq">$$p(f)\propto\exp\!\left[-\frac{\mathrm{RSS}(f)}{2\sigma^2}\right],\qquad \mathcal{A}=1-\sum_{|P(f)-P|<0.05P}p(f)$$</div>
-    <p>We don't need noise trials to evaluate it, as the profile likelihood gives us an analytic way to account for noise; we just need to evaluate it over a uniform set of phases (start points for the light curve). To make it a population criterion, I average it over 165 asteroids with archival light curves. As no noise is simulated, the score is deterministic and smooth in the exposure times, which makes it cheap to compute and possible to optimize directly.</p>
+    <p>For one asteroid and one cadence, we can project the asteroid’s light-curve model onto the exposure times to get a set of brightness measurements, fit a two-harmonic model to those measurements at every trial period, and then turn the residuals into a posterior over period. I define that asteroid's loss \(L\) as the part of that posterior that's more than 5% from the true period.</p>
+    <div class="eq">$$\begin{gathered}p(f)\propto\exp\!\left[-\frac{\mathrm{RSS}(f)}{2\sigma^2}\right]\\ L=1-\sum_{|P(f)-P|<0.05P}p(f)\\ \mathcal{M}=\mathbb{E}_{\pi_{\mathrm{pop}}}\,\mathbb{E}_{\phi}\,L\end{gathered}$$</div>
+    <p>We don't need noise trials to evaluate it, as the profile likelihood gives us an analytic way to account for noise; we just need to evaluate it over 16 evenly spaced phases (start points for the light curve). To make it a population criterion, I average it over 165 asteroids with archival light curves; that average, \(\mathcal{M}\), is the alias mass. As no noise is simulated, the score is deterministic and smooth in the exposure times, which makes it cheap to compute and possible to optimize directly.</p>
     <figure class="am-fig" id="fig2">
       <div class="ctl">
         <div class="mode-pill" role="group" aria-label="Cadence">
@@ -225,7 +225,7 @@
           </div>
         </div>
       </div>
-      <figcaption><span>Figure 2:</span> <span>Drag the exposures (the first and last stay fixed at 0 and 8 h) or pick a preset I've already computed. The plot shows the posterior over period for the selected asteroid under this cadence (green) and under uniform spacing (red, dashed), and the gold band demarcates the ±5% recovery window. The panel on the right displays the alias mass for this asteroid's designed cadence, for uniform spacing, and averaged over all 165 asteroids with its 95% interval. Below it, a Monte Carlo simulation of the alias rate for this asteroid and for all 165 refines as trials accumulate.</span></figcaption>
+      <figcaption><span>Figure 2:</span> <span>Drag the exposures (the first and last stay fixed at 0 and 8 h) or pick a preset I've already computed. The plot shows the posterior over period for the selected asteroid under this cadence (green) and under uniform spacing (red, dashed), and the gold band demarcates the ±5% recovery window. The panel on the right displays this asteroid's \(L\) under this cadence and under uniform spacing, and the alias mass \(\mathcal{M}\) over all 165 asteroids with its 95% interval. Below it, a Monte Carlo simulation of the alias rate for this asteroid and for all 165 refines as trials accumulate.</span></figcaption>
     </figure>
 
     <h2 id="sec-check">Validation</h2>
@@ -252,7 +252,7 @@
           <div class="hud-row"><span class="hud-label">Alias rate</span><span class="hud-val--text" id="fig3-ar">–</span></div>
         </div>
       </div>
-      <figcaption><span>Figure 3:</span> <span>Alias mass compared to the Monte Carlo alias rate for 2,000 random cadences, 7 baseline cadences, and 25 designed cadences (5 folds × 5 optimizer replicates) at each N, over the 165 asteroid corpus. Spearman ρ is shown in the plot (0.931 at N = 8, 0.979 at N = 12). Click or use the arrow keys to select a cadence. Enter or the button loads it into Figure 2.</span></figcaption>
+      <figcaption><span>Figure 3:</span> <span>Alias mass compared to the Monte Carlo alias rate for 2,000 random cadences, 7 baseline cadences, and 25 designed cadences (5 folds × 5 optimizer replicates) at each N, over the 165 asteroid corpus. Spearman ρ is shown in the plot (0.931 at N = 8, 0.978 at N = 12). Click or use the arrow keys to select a cadence. Enter or the button loads it into Figure 2.</span></figcaption>
     </figure>
 
     <h2 id="sec-results">Results</h2>
@@ -305,7 +305,7 @@
       </div>
       <figcaption><span>Table 1:</span> <span>Five-fold cross-validated alias rate on held-out asteroids for uniform, log and designed cadences, for all asteroids and split at P = 4.4 h. The gains are baseline minus designed, with 95% bootstrap intervals.</span></figcaption>
     </figure>
-    <p>The designed cadences do not help <i>every asteroid</i>, which makes sense, as they are not designed to. At N = 8, 56 of the 165 asteroids do worse under the designed cadence than under uniform spacing, and 53 of those have P ≥ 4.4 h. Above 4.4 h most failures are half-period solutions, which come from how the period search handles that range rather than from the cadence (more about this in the paper). I think that this is likely a consequence of the loss function being a population average, as each cadence is a trade-off between the decision risks of different asteroids.</p>
+    <p>The designed cadences do not help <i>every asteroid</i>, which makes sense, as they are not designed to. At N = 8, 56 of the 165 asteroids do worse under the designed cadence than under uniform spacing, and 53 of those have P ≥ 4.4 h. Above 4.4 h most failures are half-period solutions, which the period search's grid only allows in that range and which mostly come from light curves whose fourth harmonic outweighs the first (more about this in the paper). I think that this is likely a consequence of the loss function being a population average, as each cadence is a trade-off between the decision risks of different asteroids.</p>
 
     <h2 id="sec-use">Cadences</h2>
     <p>The recommended cadences are designed <i>in sample</i> for N = 8–12. Pick N and the time of your first exposure, and the planner gives clock times for an 8 h night that you can copy or download as a CSV. Note that these are designed on a bright, high-amplitude-biased corpus, and these specific cadences are by design not validated in themselves.</p>
