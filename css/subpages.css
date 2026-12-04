@@ -124,7 +124,8 @@ nav {
 }
 
 /* research pages: references span the figure width like the body text */
-.article-wrap--wide .bibliography p {
+.article-wrap--wide .bibliography p,
+.article-wrap--wide .bibliography li {
   max-width: none;
 }
 
@@ -182,25 +183,6 @@ nav {
   padding-left: 24px;
   font-style: italic;
   color: var(--text-dim);
-}
-
-/* references heading (shared across writing + research subpages) */
-.references-heading {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 14px;
-  color: var(--gold);
-  text-transform: uppercase;
-  margin-top: 60px;
-  margin-bottom: 20px;
-  letter-spacing: 0.1em;
-}
-
-/* works-cited (short-form bibliography for humanities essays) */
-.works-cited p {
-  font-size: 16px;
-  line-height: 1.5;
-  color: var(--text-dim);
-  margin-bottom: 12px;
 }
 
 /* article subtitle (optional, appears below title) */
@@ -305,7 +287,9 @@ sup a:hover { text-decoration: underline; }
   border-top: 1px solid var(--panel-border);
   padding-top: 1.5em;
 }
-.bibliography p {
+.bibliography ul { list-style: none; padding-left: 0; margin: 0; }
+.bibliography p,
+.bibliography li {
   font-size: 15px;
   color: var(--text-dim);
   margin-bottom: 0.9em;
@@ -385,8 +369,49 @@ sup a:hover { text-decoration: underline; }
   text-decoration: none;
 }
 
+
+/* data tables (shared): first column left, the rest right-aligned and tabular.
+   .data-table--kv is a two-column parameter list: muted label, value on the right. */
+.data-table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
+.data-table th { text-align: right; color: var(--gold); font-weight: 400; padding: 10px 0 10px 16px; border-bottom: 1px solid var(--panel-border); white-space: nowrap; }
+.data-table td { text-align: right; padding: 9px 0 9px 16px; border-bottom: 1px solid rgba(196,162,88,0.08); color: var(--text-dim); vertical-align: top; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.data-table th:first-child, .data-table td:first-child { text-align: left; padding-left: 0; }
+.data-table .l { text-align: left; }
+.data-table td.v { color: var(--text); }
+.data-table--kv { margin: 40px 0; }
+.data-table--kv th { text-align: left; }
+.data-table--kv td { white-space: normal; }
+.data-table--kv td:first-child { color: rgba(255,255,255,0.45); width: 55%; }
+.data-table--kv td:last-child { color: var(--text); }
+@media (max-width: 740px) { .data-table th, .data-table td { padding-left: 10px; } }
+
+/* shared section nav (in the primary nav; see js/section-nav.js) */
+/* a class, not html:has(#section-nav): :has() on the root restyles the whole page on every DOM insertion */
+html.has-section-nav { scroll-behavior: smooth; }
+[id^="sec-"] { scroll-margin-top: 80px; }
+#section-nav {
+  position: absolute; left: 50%; top: 50%;
+  transform: translate(-50%, calc(-50% - 6px));
+  display: flex; gap: 22px; width: max-content; max-width: 60%;
+  opacity: 0;
+  transition: opacity 0.32s ease, transform 0.32s ease;
+  pointer-events: none;
+}
+#section-nav[data-visible="true"] { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
+#section-nav a {
+  font-family: 'JetBrains Mono', monospace; font-size: 11px;
+  color: rgba(255,255,255,0.28); text-decoration: none;
+  padding: 4px 0; border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+#section-nav a:hover { color: rgba(255,255,255,0.7); }
+#section-nav a[aria-current="true"] { color: var(--gold); border-bottom-color: var(--gold-dim); }
+@media (max-width: 1100px) { #section-nav { gap: 16px; } }
+@media (max-width: 740px) { #section-nav { display: none !important; } }
+
 /* reduced motion  */
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
@@ -425,7 +450,8 @@ sup a:hover { text-decoration: underline; }
   }
 
   /* bibliography: tighten on mobile */
-  .bibliography p {
+  .bibliography p,
+  .bibliography li {
     font-size: 13px;
   }
 

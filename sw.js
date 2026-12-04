@@ -6,7 +6,7 @@
 //   - responses over MAX_CACHE_BYTES (PDFs) are left to the HTTP cache
 //
 // bump CACHE_VERSION when deploying changes to force all clients to re-fetch.
-const CACHE_VERSION = 'v56';
+const CACHE_VERSION = 'v70';
 const CACHE_STATIC  = `static-${CACHE_VERSION}`;
 const CACHE_PAGES   = `pages-${CACHE_VERSION}`;
 const MAX_CACHE_BYTES = 2_000_000;
@@ -15,6 +15,7 @@ const MAX_CACHE_BYTES = 2_000_000;
 // large binaries (stars_bg.bin, images) must NOT be here: CacheStorage reads for large files are catastrophically slow on low-end devices. 
 // serve those w/ HTTP Cache-Control headers instead (max-age=86400, immutable on Cloudflare).
 const PRECACHE = [
+  '/js/perf.js',
   '/js/main.js',
   '/css/deferred.css',
   '/css/sim.css',

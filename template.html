@@ -65,12 +65,12 @@
     nav:
       - {{SECTION}} is the index.html anchor, e.g. "writing" or "research"
       - {{SECTION_LABEL}} is the human-readable label, e.g. "Writing" or "Research"
-      - writing pages:  href="index.html#writing"   label="← Back to Writing"
-      - research pages: href="index.html#research"  label="← Back to Research"
+      - writing pages:  href="/#writing"   label="← Back to Writing"
+      - research pages: href="/#research"  label="← Back to Research"
   -->
   <nav aria-label="Primary">
-    <a href="index.html" class="nav-name">Henry Zimmerman</a>
-    <a href="index.html#{{SECTION}}" class="nav-back">← Back to {{SECTION_LABEL}}</a>
+    <a href="/" class="nav-name">Henry Zimmerman</a>
+    <a href="/#{{SECTION}}" class="nav-back">← Back to {{SECTION_LABEL}}</a>
   </nav>
 
   <!--
@@ -129,7 +129,7 @@
           no target="_blank" on internal links
     -->
     <footer class="footer-nav">
-      <a href="index.html#{{SECTION}}" class="nav-back">← Back to {{SECTION_LABEL}}</a>
+      <a href="/#{{SECTION}}" class="nav-back">← Back to {{SECTION_LABEL}}</a>
       <a href="/{{NEXT_SLUG}}.html" class="nav-back">Next: {{NEXT_TITLE}} →</a>
     </footer>
 

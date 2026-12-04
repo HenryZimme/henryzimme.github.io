@@ -1,0 +1,90 @@
+/* latexml.css: LaTeXML html5 output (aliasmass.html) on the site's research scaffold.
+   Tokens come from subpages.css; load this after it. */
+
+.ltx_page_main, .ltx_document { color: var(--text-dim); }
+.ltx_document { font-family: 'EB Garamond', serif; font-size: 17px; line-height: 1.72; }
+
+/* front matter */
+.ltx_title_document {
+  font-family: 'EB Garamond', serif; font-weight: 400; color: var(--text);
+  font-size: clamp(26px, 5vw, 40px); line-height: 1.2; margin: 0 0 14px;
+}
+.ltx_authors { display: block; margin: 0 0 28px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--gold); }
+.ltx_personname { color: var(--gold); }
+.ltx_author_notes, .ltx_contact { display: block; color: var(--text-dim); font-size: 12px; }
+.ltx_abstract { margin: 0 0 40px; padding: 20px 24px; border: 1px solid var(--panel-border); background: var(--panel); }
+.ltx_abstract .ltx_title_abstract { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 400; color: var(--gold); text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 10px; }
+.ltx_abstract p { font-size: 16px; }
+.ltx_keywords, .ltx_classification { display: block; font-size: 14px; margin-top: 10px; }
+
+/* sections */
+.ltx_section > .ltx_title, .ltx_appendix > .ltx_title, .ltx_bibliography > .ltx_title {
+  font-family: 'EB Garamond', serif; font-size: 26px; font-weight: 400; color: var(--text);
+  margin: 60px 0 24px; padding-bottom: 12px; border-bottom: 1px solid var(--panel-border);
+}
+.ltx_subsection > .ltx_title { font-family: 'EB Garamond', serif; font-size: 21px; font-weight: 400; color: var(--text); margin: 40px 0 16px; }
+.ltx_subsubsection > .ltx_title, .ltx_paragraph > .ltx_title { font-family: 'EB Garamond', serif; font-size: 18px; font-weight: 400; font-style: italic; color: var(--text); margin: 28px 0 10px; }
+.ltx_tag_section, .ltx_tag_subsection { color: var(--gold); margin-right: 0.5em; }
+.ltx_para { margin-bottom: 20px; }
+.ltx_p { margin: 0 0 1em; }
+.ltx_document a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--gold-dim); }
+.ltx_document a:hover { border-bottom-color: var(--gold); }
+.ltx_font_typewriter { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; color: var(--text); }
+.ltx_emph, .ltx_font_italic { font-style: italic; }
+.ltx_font_bold { font-weight: 500; color: var(--text); }
+.ltx_note_mark { color: var(--gold); }
+.ltx_note_outer { display: block; margin: 8px 0 8px 24px; font-size: 14px; color: var(--text-dim); }
+.ltx_note .ltx_note_type { display: none; }
+.ltx_itemize, .ltx_enumerate { margin: 0 0 1em 1.4em; }
+
+/* math: MathML inherits the page colour */
+.ltx_Math, math { color: var(--text); }
+table.ltx_equation, table.ltx_equationgroup { display: block; width: 100%; max-width: 100%; margin: 18px 0 24px; overflow-x: auto; overflow-y: hidden; }
+table.ltx_equation > tbody, table.ltx_equationgroup > tbody { display: table; width: 100%; }
+.ltx_equation td, .ltx_equationgroup td { padding: 0; }
+.ltx_eqn_cell { text-align: center; }
+.ltx_eqn_center_padleft, .ltx_eqn_center_padright { width: 50%; }
+.ltx_tag_equation { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); text-align: right; white-space: nowrap; }
+math[display="block"] { overflow-x: auto; max-width: 100%; }
+
+/* figures and tables: the boxed research figure */
+.ltx_figure, .ltx_table {
+  margin: 48px 0; padding: 20px; background: var(--panel); border: 1px solid var(--panel-border);
+  overflow-x: auto;
+}
+.ltx_figure img, .ltx_graphics { display: block; width: 100%; height: auto; max-width: 100%; }
+.ltx_caption {
+  font-family: 'JetBrains Mono', monospace; font-size: 12.5px; line-height: 1.6; color: var(--text-dim);
+  margin-top: 20px; padding-left: 16px; border-left: 2px solid var(--gold-dim);
+}
+.ltx_table .ltx_caption { margin: 0 0 16px; }
+.ltx_tag_figure, .ltx_tag_table { color: var(--gold); }
+.ltx_tabular { border-collapse: collapse; margin: 0 auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); }
+.ltx_tabular td, .ltx_tabular th { padding: 6px 10px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ltx_tabular th, .ltx_tabular .ltx_th { color: var(--gold); font-weight: 400; }
+.ltx_border_t { border-top: 1px solid var(--panel-border); }
+.ltx_border_b { border-bottom: 1px solid var(--panel-border); }
+.ltx_border_tt { border-top: 1px solid var(--gold-dim); }
+.ltx_border_bb { border-bottom: 1px solid var(--gold-dim); }
+.ltx_align_left { text-align: left; }
+.ltx_align_right { text-align: right; }
+.ltx_align_center { text-align: center; }
+.ltx_flex_figure { display: flex; flex-wrap: wrap; gap: 12px; }
+
+/* bibliography */
+.ltx_bibliography { margin-top: 60px; }
+.ltx_biblist { list-style: none; padding: 0; margin: 0; }
+.ltx_bibitem { overflow-wrap: anywhere; font-size: 15px; line-height: 1.65; margin-bottom: 0.9em; padding-left: 1.5em; text-indent: -1.5em; color: var(--text-dim); }   /* as .bibliography p */
+.ltx_bibitem a.ltx_href { color: rgba(196, 162, 88, 0.75); border-bottom: none; text-decoration: underline; text-underline-offset: 3px; }
+.ltx_bibitem a.ltx_href:hover { color: var(--gold); }
+.ltx_bibtag { display: none; }
+
+/* LaTeXML chrome we do not use */
+.ltx_page_logo, .ltx_page_footer { display: none; }
+
+@media (max-width: 740px) {
+  .ltx_document { font-size: 16px; }
+  .ltx_figure, .ltx_table { padding: 10px; }
+  .ltx_section > .ltx_title, .ltx_appendix > .ltx_title { font-size: 22px; margin: 40px 0 20px; }
+  .ltx_bibitem { font-size: 13px; }   /* as .bibliography p on mobile */
+}

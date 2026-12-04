@@ -1,52 +1,7 @@
 const canvas = document.getElementById('star-canvas');
 const ctx = canvas.getContext('2d');
 
-// One-time capability calibration from every device signal available. Each
-// signal nudges a score; unknown ones (e.g. deviceMemory on Safari) stay
-// neutral rather than penalizing. A runtime FPS guard (below) is the safety
-// net for when static specs lie, which they do most on the devices we care
-// about (iOS/Safari expose neither memory nor a useful GPU string).
-const PERF = (() => {
-  const dpr = Math.min(window.devicePixelRatio || 1, 3);
-  const cores = navigator.hardwareConcurrency || 4;
-  const mem = navigator.deviceMemory || 0;            // GB; 0 == unknown
-  const conn = navigator.connection || {};
-  const saveData = !!conn.saveData;
-  const reduce = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const coarse = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches);
-
-  // GPU class from  WebGL renderer string. The GPU, **not the CPU**, composites
-  // the blurred panels over the animating canvas, so it matters most here.
-  let gpuWeak = false, gpuStrong = false;
-  try {
-    const gl = document.createElement('canvas').getContext('webgl') ||
-               document.createElement('canvas').getContext('experimental-webgl');
-    const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
-    const r = ((ext && gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) || '').toString();
-    gpuWeak   = /swiftshader|llvmpipe|mali-4|mali-t|adreno [1-4]\d\d|powervr/i.test(r);
-    gpuStrong = /apple (m\d|a1[4-9]|a2\d)|rtx|radeon rx|adreno (6[5-9]\d|7\d\d)|mali-g7\d/i.test(r);
-  } catch (e) {}
-
-  let s = 0;
-  s += cores >= 8 ? 2 : cores >= 6 ? 1 : cores <= 2 ? -2 : cores <= 4 ? -1 : 0;
-  if (mem) s += mem >= 8 ? 2 : mem >= 6 ? 1 : mem <= 2 ? -2 : mem <= 4 ? -1 : 0;
-  if (gpuStrong) s += 2;
-  if (gpuWeak) s -= 3;
-  if (coarse) s -= 1;                 // phones/tablets: bias conservative
-  if (reduce || saveData) s -= 3;
-
-  const tier = s <= -2 ? 0 : s >= 3 ? 2 : 1;   // 0 lite, 1 balanced, 2 full
-  return {
-    tier, reduce, dpr,
-    renderScale: reduce ? Math.min(dpr, 1.5)
-      : tier === 0 ? Math.min(dpr, 1.5)
-      : tier === 1 ? Math.min(dpr, 2) : dpr,
-    meteors: !reduce && tier >= 1,
-    backdrop: tier >= 1,
-    fps: tier >= 2 ? 30 : tier === 1 ? 26 : 22,
-    _dbg: { cores, mem, gpuWeak, gpuStrong, coarse, saveData, score: s },
-  };
-})();
+// PERF (device capability tier) comes from js/perf.js, loaded before this file.
 if (!PERF.backdrop) document.body.classList.add('perf-lite');
 
 // Runtime safety net: sample real frame intervals for ~1.5s; if we are clearly
@@ -158,7 +113,7 @@ const featured_objects = [
     card_url: "#card-astcadence",
     has_sim: true, // interactive simulation is the astcadence.html demo itself
     type: "Main-Belt Asteroid  |  Demonstration target",
-    writeup: "5745, provisional designation 1991 AN, is the asteroid I use to demonstrate my cadence-optimization framework. As it's a 4.087-hour rotator with a strongly bimodal lightcurve (A\u2082/A\u2081 \u2248 13), it's the asteroid where the difference between uniform and optimized sampling is largest. Uniform 8-observation sampling fails to recover the true period in 100% of cross-validation seeds, while the optimized cadence succeeds in 100%. The marker above is 2-body propagated from its JPL SBDB orbital elements to today's date."
+    writeup: "5745, provisional designation 1991 AN, is the example asteroid on my cadence-design project page. It rotates in 4.087 hours and its light curve is dominated by the second harmonic (A\u2082/A\u2081 = 13.3), so 8 evenly spaced exposures over one night reflect the harmonic onto a 2.59-hour period alias. Its held-out alias rate at N = 8 drops from 0.960 under uniform spacing to 0.068 under the designed cadence. The marker above is 2-body propagated from its JPL SBDB orbital elements to today's date."
   },
   {
     name: "HD 344787 | v = 9.32",

@@ -306,6 +306,7 @@
     }
     /* reduced motion, collapse all CSS animations and transitions for users who prefer it */
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
@@ -2296,43 +2297,21 @@ body:has(.nav-hamburger.open) #back-to-top {
       <div class="research-cards">
 
         <div class="research-card" id="card-astcadence">
-          <div class="card-id"><span class="card-dot" style="--c:#d4693a"></span>Sole author, in prep</div>
-          <h3 class="card-title">Entropy-Guided Cadence Optimization for Asteroid Period Recovery</h3>
-          <p class="card-summary">We were observing 19243 Bunting and 7605 Cindygraber on Slooh, and our observation design plan was just: "observe whatever we need more data for tonight." After the aliasing got pretty bad even with more data, I started thinking about how to maximize the information we get from a given number of observations. The framework I worked out generalizes beyond asteroids to other periodic-signal domains.</p>
-          <div class="card-primary"><a class="card-link" href="/astcadence">Interactive Demonstration: Cadence Determines the Period Posterior &rarr;</a></div><div class="card-artifacts"><a class="artifact-link ext" href="https://aas248-aas.ipostersessions.com/Default.aspx?s=E7-98-ED-CB-43-2D-58-D8-C9-FE-B6-29-15-77-85-68" target="_blank" rel="noopener">Poster &middot; AAS 248 &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://ui.adsabs.harvard.edu/abs/2026AAS...24810501Z/abstract" target="_blank" rel="noopener">ADS &#8599;</a></div>
-          <button class="card-toggle" aria-expanded="false" aria-controls="card-expand-4" aria-label="Read more about entropy-guided cadence optimization">Read more</button>
+          <div class="card-id"><span class="card-dot" style="--c:#d4693a"></span>Sole author, in mod at arXiv</div>
+          <h3 class="card-title">Efficient Bayesian Cadence Design for Single-Night Asteroid Rotation-Period Recovery</h3>
+          <p class="card-summary">We were observing 19243 Bunting and 7605 Cindygraber on Slooh, and our observation design plan was just: "observe whatever we need more data for tonight." After the aliasing got pretty bad even with more data, I started thinking about how to maximize the information we get from a given number of observations. In this paper, I define a cheap, analytic method to rank how likely a cadence is to return an aliased period, and use it to design cadences that recover periods more often.</p>
+          <div class="card-primary"><a class="card-link" href="/astcadence">Interactive Project Page &rarr;</a></div><div class="card-artifacts"><a class="artifact-link" href="/aliasmass">Paper &rarr;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://github.com/HenryZimme/alias-mass" target="_blank" rel="noopener">Code &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://aas248-aas.ipostersessions.com/Default.aspx?s=E7-98-ED-CB-43-2D-58-D8-C9-FE-B6-29-15-77-85-68" target="_blank" rel="noopener">Poster &middot; AAS 248 &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://ui.adsabs.harvard.edu/abs/2026AAS...24810501Z/abstract" target="_blank" rel="noopener">ADS &#8599;</a></div>
+          <button class="card-toggle" aria-expanded="false" aria-controls="card-expand-4" aria-label="Read more about Bayesian cadence design">Read more</button>
           <div class="card-expand" id="card-expand-4">
-            <p class="card-body">
-              Period recovery from one night of asteroid photometry is an inverse problem: a handful of brightness measurements, many possible spin periods that could have produced them. Which periods become confusable depends entirely on when during the night you observed. I built a framework that picks the cadence which minimizes this ambiguity on average.
-            </p>
-            <p class="card-body">
-              I quantify ambiguity using the Shannon entropy of the period posterior. The posterior is a Boltzmann distribution over the fit residuals,
-              $$p(f) = \frac{\exp\left[-\frac{\mathrm{RSS}(f)}{T}\right]}{\sum_i^{N_\mathrm{grid}} \exp\left[-\frac{\mathrm{RSS}(f_i)}{T}\right]}$$
-              and the framework minimizes its Shannon entropy,
-              $$H = -\sum_i^{N_\mathrm{grid}} p(f_i) \log p(f_i).$$
-              Lower H means a sharper posterior. A sharper posterior means fewer candidate periods can plausibly fit the data.
-            </p>
-            <p class="card-body">
-              The Boltzmann form is the maximum-entropy distribution consistent with the fit residuals (Jaynes 1957). At \(T = 2\sigma^2\), the same posterior coincides with the profile likelihood of a Gaussian-noise \(\chi^2\) fit, so the surrogate matches what the recovery actually computes.
-            </p>
-            <p class="card-body">
-              Nothing here is supervised. Each asteroid's truth model is just a Fourier fit to its archival photometry, so I can simulate observations at any cadence and compute H directly on the light curve. The training corpus supplies plausible lightcurves, not labels. A JAX-vmapped CMA-ES does the optimization across a 248-asteroid training set from the merged ALCDEF-LCDB corpus I built.
-            </p>
-            <p class="card-body">
-              On a 133-asteroid holdout the optimized schedules cut the alias rate by up to 17% on short-period asteroids (P &lt; 8 h). A well-cadenced 9-observation night matches an 11-observation uniform one. The medium- and long-period bins (P &ge; 8 h) barely change (although they are still better than random). An 8-hour observing block can't constrain rotation periods that don't complete a cycle, and no scheduling choice will fix that. I am extending the same architecture to LSST-class cadence design, where Fisher-information figures of merit are inherently local and aliasing-insensitive.
-            </p>
-            <!-- repo link here when  cadence pipeline is published
-            <div class="card-links">
-              <a class="card-link" href="https://github.com/HenryZimme/cadence-optimization" target="_blank" rel="noopener">Cadence Optimization Repository</a>
-            </div>
-            -->
-            <p class="card-body">The poster I presented at AAS 248 walks through the information theory and probability behind the framework, validation on the holdout set, and future applications.</p>
+            <p class="card-body">A period search on one night of photometry returns a posterior over trial periods, and chooses the highest peak. Alias mass is the share of that posterior lying more than 5% from the true period, averaged over 16 rotation phases and 165 asteroids with archival light curves from the merged ALCDEF&ndash;LCDB corpus I built. It needs no simulated noise, so it is cheap and smooth enough to optimize directly.</p>
+            <p class="card-body">Alias mass ranks cadences almost the same way a 4,096-trial Monte Carlo alias rate does (Spearman &rho; = 0.979), using about six times fewer projection rows than Monte Carlo of equal &rho;. In five-fold cross-validation, cadences designed with it lower the held-out alias rate by 8.1&ndash;12.2 points against uniform spacing and 4.5&ndash;6.7 points against log spacing, for 8 to 12 exposures in an 8-hour night.</p>
+            <p class="card-body">The recommended cadences for N = 8&ndash;12 and the code are released. On the project page you can move exposures and watch the posterior change, check the alias-mass ranking against Monte Carlo, browse per-asteroid results, and export an observing plan for an asteroid of your own.</p>
           </div>
         </div>
 
         <div class="research-card" id="card-cep1347">
-          <div class="card-id"><span class="card-dot" style="--c:#c4a258"></span>Co-Investigator &amp; Primary Author, with Bogumił Pilecki</div>
-          <h3 class="card-title">CEP-1347: Merger-origin Investigation & VLT Follow-up</h3>
+          <div class="card-id"><span class="card-dot" style="--c:#c4a258"></span>Co-Investigator &amp; Primary Author, with Dr. Bogumił Pilecki</div>
+          <h3 class="card-title">CEP-1347: Merger-origin Investigation &amp; VLT Follow-up Proposal</h3>
           <p class="card-summary">After six years of OGLE-LMC-CEP-1347 photometry revealed a candidate rotational signal suggesting <span class="trail-word" data-word="merger spindown">merger spindown</span>, my window function analysis identified it as a 1-year sampling <span class="trail-word" data-word="alias">alias</span>, prompting my pivot to a VLT/ESPRESSO spectroscopic proposal with Dr. Bogumił Pilecki. With these chemical abundances, we will attempt to validate a dynamical template for identifying merger-origin Cepheids.</p>
           <div class="card-primary"><a class="card-link" href="/1347_methods">Alias Diagnostic: The Analysis That Invalidated My Own Result &rarr;</a></div><div class="card-artifacts"><a class="artifact-link" href="/cep1347">Live Sim &rarr;</a></div>
           <button class="card-toggle" aria-expanded="false" aria-controls="card-expand-1" aria-label="Read more about CEP-1347 merger-origin investigation">Read more</button>
@@ -2351,11 +2330,11 @@ body:has(.nav-hamburger.open) #back-to-top {
         </div>
 
         <div class="research-card" id="card-cindygraber">
-          <div class="card-id"><span class="card-dot" style="--c:#5ecfbf"></span>In Prep, with Dr. José Zorrilla and Caroline Odden</div>
-          <h3 class="card-title">Rotation Period of 7605 Cindygraber</h3>
+          <div class="card-id"><span class="card-dot" style="--c:#5ecfbf"></span>In prep, with Dr. José Zorrilla and Caroline Odden</div>
+          <h3 class="card-title">Harmonic Aliasing of 7605 Cindygraber</h3>
           <p class="card-summary">I coordinated a multi-site Slooh campaign with citizen scientists remotely operating telescopes across three continents to determine the rotation period of main-belt asteroid 7605 Cindygraber, using a custom open-source scheduler to optimize observing cadence under variable site conditions.</p>
           <div class="card-primary"><a class="card-link" href="/asteroid_observer">Interactive Orbital Model: Scheduling Under Aliasing &rarr;</a></div><div class="card-artifacts"><a class="artifact-link ext" href="https://github.com/HenryZimme/asteroid-scheduler" target="_blank" rel="noopener">Scheduler &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://github.com/HenryZimme/lcdb-observing-strategy" target="_blank" rel="noopener">Stats &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link" href="/ccd_calibration">Calibration &rarr;</a></div>
-          <button class="card-toggle" aria-expanded="false" aria-controls="card-expand-2" aria-label="Read more about rotation period of 7605 Cindygraber">Read more</button>
+          <button class="card-toggle" aria-expanded="false" aria-controls="card-expand-2" aria-label="Read more about harmonic aliasing of 7605 Cindygraber">Read more</button>
           <div class="card-expand" id="card-expand-2">
             <p class="card-body">
               Using photometric measurements from the ALCDEF Light Curve Database, I developed statistical models to estimate period convergence requirements and used those results to design an observing strategy.
@@ -2377,10 +2356,10 @@ body:has(.nav-hamburger.open) #back-to-top {
 
         <div class="research-card" id="card-usgr">
           <div class="card-id"><span class="card-dot" style="--c:#8ab8ff"></span>Completed, with Dr. José Zorrilla</div>
-          <h3 class="card-title">Distance Scale Calibration via U Sagittarii</h3>
+          <h3 class="card-title">Characterizing Variability in Classical Cepheid U Sagittarii</h3>
           <p class="card-summary">Multi-band photometry of classical Cepheid U Sagittarii confirmed its 6.74-day period and produced a 40.8% vs. 1.9% V-to-I distance error gap, a direct demonstration of how interstellar dust corrupts Cepheid distance measurements.</p>
           <div class="card-primary"><a class="card-link" href="/U_Sgr_abs">Interactive Pulsation Simulation &amp; Full Abstract &rarr;</a></div>
-          <button class="card-toggle" aria-expanded="false" aria-controls="card-expand-3" aria-label="Read more about U Sagittarii distance scale calibration">Read more</button>
+          <button class="card-toggle" aria-expanded="false" aria-controls="card-expand-3" aria-label="Read more about characterizing variability in U Sagittarii">Read more</button>
           <div class="card-expand" id="card-expand-3">
             <p class="card-body">
               This was my first independent research target. I remotely operated the Slooh Chile 432mm telescope for two months, performing multi-band (V&minus;I) differential photometry of the classical Cepheid U Sgr in open cluster M25. Sinusoidal light curve fits confirmed the 6.74-day period (R&sup2; = 0.93 V-band, 0.70 I-band). V-band distance calculations yielded 40.8% error versus 1.9% in I-band, a direct demonstration of how interstellar dust preferentially scatters shorter wavelengths and why accurate extinction corrections are critical for Cepheid distance work. Strong color index correlation (r = 0.85) provided independent evidence for pulsation, consistent with the kappa-mechanism. The project expanded into an investigation of metallicity-dependent corrections to the period-luminosity relation.
@@ -2404,7 +2383,7 @@ body:has(.nav-hamburger.open) #back-to-top {
         <div class="writing-item">
           <div class="writing-meta">
             <div class="writing-venue">Faith &amp; Doubt, Phillips Academy</div>
-            <div class="writing-date">February 2025</div>
+            <div class="writing-date">Winter 2025</div>
           </div>
           <div class="writing-content">
             <h3><a href="/descartes">Disproving Descartes&#8217; Divine Definition Divination</a></h3>
@@ -2463,7 +2442,7 @@ body:has(.nav-hamburger.open) #back-to-top {
           </div>
           <div class="writing-content">
             <h3><a href="/sdi">Strategic Defense Dogma</a></h3>
-            <p>I look at Reagan's announcement of the Strategic Defense Initiative and analyze the political situation behind arguably the largest shift in U. S. deterrence strategy</p>
+            <p>I look at Reagan's announcement of the Strategic Defense Initiative and analyze the political situation behind arguably the largest shift in U.S. deterrence strategy.</p>
           </div>
         </div>
 
@@ -2474,7 +2453,7 @@ body:has(.nav-hamburger.open) #back-to-top {
           </div>
           <div class="writing-content">
             <h3><a href="/lisbon">The Lisbon Catalyst</a></h3>
-            <p>I explore extensive news coverage of the 1755 Lisbon Earthquake created a wider, more level playing field for intellectual discourse across Europe, and left behind the dialogical infrastructure for future public responses to catastrophe.</p>
+            <p>I explore how extensive news coverage of the 1755 Lisbon Earthquake created a wider, more level playing field for intellectual discourse across Europe, and left behind the dialogical infrastructure for future public responses to catastrophe.</p>
           </div>
         </div>
 
@@ -2542,7 +2521,7 @@ body:has(.nav-hamburger.open) #back-to-top {
               <div class="writing-date">Spring 2025</div>
             </div>
             <div class="writing-content">
-              <h3><a href="/muralism">Death to the Invader: Siqueiros, Anti-Colonialism, and Latin American Solidarity</a></h3>
+              <h3><a href="/muralism">Muerte al Invasor: Siqueiros's Activist Muralism</a></h3>
               <p>Siqueiros's Muerte al Invasor, painted in Chillán in 1941: how he placed Cuauhtémoc, Zapata, and Hidalgo alongside Chile's Galvarino and O'Higgins, and buried a condemnation of contemporary fascism inside a history of Latin American anti-colonialism.</p>
             </div>
           </div>
@@ -2567,7 +2546,7 @@ body:has(.nav-hamburger.open) #back-to-top {
         <div class="highlights-row">
           <div class="highlights-year">2026&ndash;2027</div>
           <div class="highlights-item">
-            <h3>Fellow, Brace Center for Gender Studies</h3>
+            <h3>Brace Center for Gender Studies, Fellow</h3>
             <p>I was selected to write and present to the community an archival research paper on Jewish masculinity in the World War II era. I found how the <i>American Jewish Year Book</i> systematically constructed idealized images of Jewish men that negotiated with secular preferences while remaining distinctively Jewish.</p>
           </div>
         </div>
@@ -2583,7 +2562,7 @@ body:has(.nav-hamburger.open) #back-to-top {
         <div class="highlights-row">
           <div class="highlights-year">2025 &ndash;</div>
           <div class="highlights-item">
-            <h3>Writing Center Tutor, Phillips Academy</h3>
+            <h3>Phillips Academy Writing Center, Tutor</h3>
             <p>Before joining the tutoring staff, I booked 50 appointments as a student. Instead of asking for grammatical revisions, I went to discuss my ideas with other thinkers who care about rigorous peer review and dialogue. Now, as a tutor, I try to create that same Socratic, collaborative environment for others.</p>
           </div>
         </div>
@@ -2864,6 +2843,7 @@ body:has(.nav-hamburger.open) #back-to-top {
 </footer>
 
 <button id="back-to-top" title="Back to top" aria-label="Back to top">↑</button>
+<script src="/js/perf.js" defer data-cfasync="false"></script>
 <script src="/js/main.js" defer data-cfasync="false"></script>
 <script>
   // service worker: cache-first for static assets, network-first for HTML
