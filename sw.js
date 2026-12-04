@@ -6,7 +6,7 @@
 //   - responses over MAX_CACHE_BYTES (PDFs) are left to the HTTP cache
 //
 // bump CACHE_VERSION when deploying changes to force all clients to re-fetch.
-const CACHE_VERSION = 'v72';
+const CACHE_VERSION = 'v73';
 const CACHE_STATIC  = `static-${CACHE_VERSION}`;
 const CACHE_PAGES   = `pages-${CACHE_VERSION}`;
 const MAX_CACHE_BYTES = 2_000_000;
@@ -15,8 +15,8 @@ const MAX_CACHE_BYTES = 2_000_000;
 // large binaries (stars_bg.bin, images) must NOT be here: CacheStorage reads for large files are catastrophically slow on low-end devices. 
 // serve those w/ HTTP Cache-Control headers instead (max-age=86400, immutable on Cloudflare).
 const PRECACHE = [
-  '/js/perf.js',
-  '/js/main.js',
+  '/js/perf.js?v=73',                 // match the ?v= on index.html's script tags
+  '/js/main.js?v=73',
   '/css/deferred.css',
   '/css/sim.css',
   '/css/subpages.css',
@@ -32,8 +32,10 @@ const PRECACHE = [
 self.addEventListener('install', e => {
   e.waitUntil(
     Promise.all([
-      caches.open(CACHE_STATIC).then(c => Promise.all(PRECACHE.map(u => c.add(u).catch(() => {})))),
-      caches.open(CACHE_PAGES).then(c => c.add('/').catch(() => {})),
+      // revalidate with the server: a plain add() can take a day-old copy from the HTTP cache,
+      // which would put last deploy's files into this deploy's cache
+      caches.open(CACHE_STATIC).then(c => Promise.all(PRECACHE.map(u => c.add(new Request(u, { cache: 'no-cache' })).catch(() => {})))),
+      caches.open(CACHE_PAGES).then(c => c.add(new Request('/', { cache: 'no-cache' })).catch(() => {})),
     ]).then(() => self.skipWaiting())
   );
 });
@@ -91,7 +93,7 @@ async function cacheFirst(request, cacheName) {
 
   if (cached) {
     // Serve stale immediately; refresh in background.
-    fetch(request)
+    fetch(request, { cache: 'no-cache' })               // revalidate (ETag), not the HTTP cache
       .then(res => { if (cacheable(res)) cache.put(request, res.clone()); })
       .catch(() => {});
     return cached;

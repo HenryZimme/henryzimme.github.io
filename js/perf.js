@@ -1,12 +1,14 @@
 // Device capability tier, shared by the home page (js/main.js, js/cepheid-engine.js) and the
-// project pages (js/astcadence.js). A classic script: PERF is a global binding that later
-// scripts and modules read; load it before them.
+// project pages (js/astcadence.js). A classic script: PERF is a global that later
+// scripts and modules read; load it before them. It is a window property, not a top-level
+// const, so a stale cached main.js that still declares its own `const PERF` can shadow it
+// instead of failing with "Identifier 'PERF' has already been declared".
 // One-time capability calibration from every device signal available. Each
 // signal nudges a score; unknown ones (e.g. deviceMemory on Safari) stay
 // neutral rather than penalizing. A runtime FPS guard (below) is the safety
 // net for when static specs lie, which they do most on the devices we care
 // about (iOS/Safari expose neither memory nor a useful GPU string).
-const PERF = (() => {
+window.PERF = (() => {
   const dpr = Math.min(window.devicePixelRatio || 1, 3);
   const cores = navigator.hardwareConcurrency || 4;
   const mem = navigator.deviceMemory || 0;            // GB; 0 == unknown
