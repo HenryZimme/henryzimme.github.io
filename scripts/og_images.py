@@ -21,7 +21,6 @@ PAGES = {
     'asteroid_observer': ('#canvas', 'fit', 3000, (W, 900)),
     'ccd_calibration':   ('header', 'text', 0, (1440, 900)),
     'calls':             ('header', 'text', 0, (1440, 900)),
-    'japan':             ('picture', 'fit', 0, (1440, 900)),
     'muralism':          ('picture', 'cover', 0, (1440, 900)),
     'descartes':         ('header', 'text', 0, (1440, 900)),
     'borderlands':       ('header', 'text', 0, (1440, 900)),
