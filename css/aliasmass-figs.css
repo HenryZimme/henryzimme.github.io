@@ -1,0 +1,30 @@
+/* aliasmass-figs.css | interactive paper figures (js/aliasmass-figs.js), loaded on first open */
+.am-fig svg, .am-fig canvas { display: block; width: 100%; }
+.am-fig .tk { font: 9px 'JetBrains Mono', monospace; fill: rgba(255,255,255,0.45); }
+.am-fig .lg { font: 10px 'JetBrains Mono', monospace; }
+.ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; user-select: none; }
+.ctl .mode-pill { display: inline-flex; }
+.ctl .btn-mode { padding: 0.4rem 0.9rem; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 18px; align-items: start; margin-top: 14px; }
+.row2 [class^="hud-val"] { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hud-head .hud-label { font-size: 11px; color: var(--gold); }
+.strip { margin-bottom: 6px; }
+.strip .exp { cursor: grab; touch-action: none; }
+.strip .exp.fixed { cursor: default; }
+.strip .exp:focus { outline: none; }
+.strip .exp:focus-visible circle:last-child { stroke: var(--gold); stroke-width: 2; }
+.pick .exp, .bars .bar { cursor: pointer; }
+.plot-wrap { position: relative; }
+.plot-wrap .overlay { pointer-events: none; position: absolute; inset: 0; }
+.tip { position: absolute; pointer-events: none; font: 11px 'JetBrains Mono', monospace; color: var(--text);
+  background: #0b0e1f; border: 1px solid rgba(255,255,255,0.12); border-radius: 4px; padding: 4px 8px; white-space: nowrap; z-index: 5; }
+.tip[hidden] { display: none; }
+.sigma-field { margin-left: auto; display: inline-flex; align-items: center; gap: 10px; font: 11px 'JetBrains Mono', monospace; color: rgba(255,255,255,0.58); }
+.sigma-field input { width: 160px; accent-color: var(--gold); }
+.busy { opacity: .55; transition: opacity .2s; }
+@media (max-width: 740px) { .row2 { grid-template-columns: minmax(0, 1fr); } .sigma-field { margin-left: 0; } .sigma-field input { width: 130px; } }
+@media (max-width: 480px) { .ctl .mode-pill { max-width: 100%; overflow-x: auto; scrollbar-width: none; } .ctl .mode-pill .btn-mode { padding-left: 0.6rem; padding-right: 0.6rem; flex: none; } }
+/* on the paper page: the toggle under each figure, and the live panel inside the LaTeXML figure box */
+.ltx_figure .am-fig { margin: 0 0 6px; text-align: left; }
+.am-hint { font: 11px 'JetBrains Mono', monospace; color: rgba(255,255,255,0.58); margin: 0 0 12px; }
+
