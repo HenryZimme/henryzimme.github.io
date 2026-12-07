@@ -26,6 +26,12 @@
   <link rel="stylesheet" href="/css/fonts.css">
   <link rel="stylesheet" href="/css/subpages.css">
   <link rel="stylesheet" href="/css/latexml.css">
+  <style>
+    /* header links as on /astcadence and the homepage research card */
+    .link-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 0; margin: 18px 0 30px; }
+    .artifact-link { font: 11px 'JetBrains Mono', monospace; color: var(--text-dim); text-decoration: none; border-bottom: 1px solid rgba(226,221,212,0.4); padding-bottom: 1px; transition: color 0.18s, border-color 0.18s; white-space: nowrap; }
+    .artifact-link:hover { color: var(--gold); border-bottom-color: var(--gold); text-decoration: none; }
+  </style>
   <link rel="manifest" href="/site.webmanifest">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <meta name="theme-color" content="#07091a">
@@ -68,7 +74,7 @@
 <div class="article-wrap article-wrap--wide">
   <header id="sec-top">
     <h1 class="article-title article-title--appendix">Efficient Bayesian Cadence Design for Single-Night Asteroid Rotation-Period Recovery</h1>
-    <a class="btn-download" href="/filehost/aliasmass.pdf">PDF</a>
+    <div class="link-row"><a class="artifact-link" href="/filehost/aliasmass.pdf">PDF &rarr;</a></div>
   </header>
 <article class="ltx_document ltx_authors_1line" lang="en">
 
