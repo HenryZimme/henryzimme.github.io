@@ -16,7 +16,7 @@ const TEXT = {
   'f3-title': 'N = {N}, ρ = {rho} [{lo}, {hi}]', 'f3-other': 'Other named', 'f3-x': 'Alias mass', 'f3-y': 'Alias rate', 'f3-random-n': 'Random {n}', 'f3-designs': 'Designed (fold × replicate)', 'f3-design-n': 'Designed, fold {f}, replicate {r}',
   'base-clustered': 'Clustered', 'base-fibonacci': 'Fibonacci', 'base-prime': 'Prime', 'base-geometric': 'Geometric', 'base-geometric_rev': 'Reverse geometric',
   'f4-title': 'Held-out alias rate, N = {N}', 'f4-mean': 'Mean', 'f4-footer': '{n} asteroids, sorted by {sort}',
-  'f4-sort-period': 'period', 'f4-sort-gain': 'gain over uniform', 'f4-sort-a2a1': 'A2/A1', 'f4-sort-a41': 'A₄² − A₁²', 'f4-a41': '{v} × 10⁻³ mag²',
+  'f4-sort-period': 'period', 'f4-sort-gain': 'gain over uniform', 'f4-sort-a2a1': 'A₂/A₁', 'f4-sort-a41': 'A₄² − A₁²', 'f4-a41': '{v} × 10⁻³ mag²',
   'tab1-all': 'All', 'tab1-lo': 'P < 4.4 h', 'tab1-hi': 'P ≥ 4.4 h',
   'f5-title': 'Recommended cadences, 8 h night', 'f5-this': 'N = {N}', 'f5-other': 'Other N',
   'f5-copied': 'Copied', 'f5-blocked': 'Copy is blocked here; use Download CSV.',
@@ -62,7 +62,11 @@ function legend(svg, w, title, keys) {
   const tt = text(svg, 0, 12, title, { class: 'lg', fill: COL.text });
   const gap = 18, rows = [[]];
   let room = w - textW(tt) - gap, used = 0;
-  const nodes = keys.map(k => text(svg, 0, 0, `${k.mark} ${k.label}`, { class: 'lg', fill: k.colour, 'text-anchor': 'end', ...(k.opacity ? { 'fill-opacity': k.opacity } : {}) }));
+  const nodes = keys.map(k => {
+    const t = text(svg, 0, 0, `${k.mark} ${k.label}`, { class: 'lg', fill: k.labelColour || k.colour, 'text-anchor': 'end', ...(k.opacity ? { 'fill-opacity': k.opacity } : {}) });
+    if (k.labelColour) { t.textContent = ''; el('tspan', { fill: k.colour }, t).textContent = k.mark; t.append(` ${k.label}`); }   // ramp swatch, readable label
+    return t;
+  });
   const widths = nodes.map(textW);
   const total = widths.reduce((a, b) => a + b, 0) + gap * (keys.length - 1);
   if (total > room) { rows.push([]); room = w; }
@@ -692,7 +696,7 @@ function drawFig4() {
   const cellW = Math.max(4, (cw - LBL - MW) / n), w = Math.ceil(LBL + n * cellW + MW), rowH = 24;
   sizeSvg(svg, w, 200);
   const rows = legend(svg, Math.min(w, cw), tx('f4-title', { N: f4.N }), [
-    { mark: '■', label: '0', colour: ramp(0) }, { mark: '■', label: '0.5', colour: ramp(0.5) }, { mark: '■', label: '1', colour: ramp(1) }]);
+    { mark: '■', label: '0', colour: ramp(0), labelColour: COL.random }, { mark: '■', label: '0.5', colour: ramp(0.5), labelColour: COL.random }, { mark: '■', label: '1', colour: ramp(1), labelColour: COL.random }]);
   const T = 24 + rows * 14, h = T + 4 * rowH + 26;
   svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   f4.geom = { LBL, cellW, T, rowH, w };

@@ -33,7 +33,11 @@
     .bibliography h2 { font-family: 'EB Garamond', serif; font-size: 26px; font-weight: 400; color: var(--text); margin: 0 0 24px; border-bottom: 1px solid var(--panel-border); padding-bottom: 12px; }   /* as on 1347_methods */
     .article-subtitle { color: var(--gold); }
     .link-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 30px; }
-    .link-row .btn-download { margin-top: 0; }
+    .link-row--artifacts { gap: 6px 0; align-items: center; margin: 0 0 30px; }
+    .artifact-link { font: 11px 'JetBrains Mono', monospace; color: var(--text-dim); text-decoration: none; border-bottom: 1px solid rgba(226,221,212,0.4); padding-bottom: 1px; transition: color 0.18s, border-color 0.18s; white-space: nowrap; }
+    .artifact-link:hover { color: var(--gold); border-bottom-color: var(--gold); text-decoration: none; }
+    .artifact-link.ext:hover { color: var(--blue); border-bottom-color: var(--blue); }
+    .artifact-sep { color: var(--gold-dim); margin: 0 10px; font-size: 11px; }
     .eq { margin: 8px 0 32px; color: var(--text); overflow-x: auto; }
 
     .am-fig svg { display: block; width: 100%; overflow: visible; }
@@ -79,7 +83,7 @@
     .strip .exp.fixed { cursor: default; }
     .fig2-grid { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 18px; align-items: end; }
     .fig2-grid .hud-inner { padding-bottom: 6px; }
-    .fig2-grid .hud-head .hud-label { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,0.58); }
+    .fig2-grid .hud-head .hud-label { font-size: 11px; color: var(--gold); }
     .fig2-grid .hud-head { padding-top: .7rem; }
     .fig2-grid .hud-head:first-child { padding-top: .38rem; }
     .hud-mc .hud-row:last-child { border-bottom: none; }
@@ -151,9 +155,10 @@
   <nav aria-label="Page sections" id="section-nav" hidden>
     <a href="#sec-problem" data-section="sec-problem">Aliasing</a>
     <a href="#sec-aliasmass" data-section="sec-aliasmass">Alias Mass</a>
-    <a href="#sec-check" data-section="sec-check">Val</a>
+    <a href="#sec-check" data-section="sec-check">Validation</a>
     <a href="#sec-results" data-section="sec-results">Results</a>
     <a href="#sec-use" data-section="sec-use">Cadences</a>
+    <a href="#sec-references" data-section="sec-references">References</a>
   </nav>
   <a href="/#research" class="nav-back">← Back to Research</a>
 </nav>
@@ -164,28 +169,22 @@
     <div class="article-meta">Sole author &middot; submitted to OJAp</div>
     <h1 class="article-title article-title--appendix">Efficient Bayesian Cadence Design for Single-Night Asteroid Rotation-Period Recovery</h1>
     <p class="article-subtitle">A simple decision-theoretic metric can rank cadences and find the best ones.</p>
-    <div class="link-row">
-      <a class="btn-download" href="/aliasmass">Paper</a>
-      <a class="btn-download" href="https://arxiv.org/abs/2612.07100">arXiv</a>
-      <a class="btn-download" href="/filehost/aliasmass.pdf">PDF</a>
-      <a class="btn-download" href="https://github.com/HenryZimme/alias-mass" target="_blank" rel="noopener">Code</a>
-      <a class="btn-download" href="https://doi.org/10.5281/zenodo.24771905" target="_blank" rel="noopener">Archive</a>
-      <a class="btn-download" href="https://doi.org/10.5281/zenodo.24736011" target="_blank" rel="noopener">Data</a>
-      <a class="btn-download" href="/astcadence-aas248">AAS 248 archive</a>
+    <div class="link-row link-row--artifacts">
+      <a class="artifact-link" href="/aliasmass">Paper &rarr;</a><span class="artifact-sep">/</span><a class="artifact-link" href="/filehost/aliasmass.pdf">PDF &rarr;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://arxiv.org/abs/2612.07100" target="_blank" rel="noopener">arXiv &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://github.com/HenryZimme/alias-mass" target="_blank" rel="noopener">Code &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://doi.org/10.5281/zenodo.24771905" target="_blank" rel="noopener">Code on Zenodo &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://doi.org/10.5281/zenodo.24736011" target="_blank" rel="noopener">Data on Zenodo &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link" href="/astcadence-aas248">AAS 248 version &rarr;</a>
     </div>
   </header>
   <hr class="article-divider">
 
   <div class="article-body article-body--research">
-    <h2 id="sec-problem">Aliasing &amp; Period Recovery</h2>
+    <h2 id="sec-problem">1. Aliasing &amp; Period Recovery</h2>
     <p>You get a handful of brightness measurements from a night of photometry. Then, you input them into a period search that fits a light-curve model at every trial period and returns the best one. If the exposures are spaced so that a different period fits them just as well, the search returns that period instead of the true period. This phenomenon is called aliasing, and it's the main reason most single-night period estimates fail.</p>
     <figure class="am-fig" id="fig1">
       <svg id="fig1-svg" role="img" aria-label="Lightcurve of 5745 with eight uniform exposures and the best two-harmonic fit."></svg>
       <figcaption><span>Figure 1:</span> <span>5745 (1991 AN), P = 4.09 h, observed with 8 evenly spaced exposures over an 8 h night. The two-harmonic fit at 2.59 h fits these 8 points better than the true period does. Since the light curve is dominated by its second harmonic (A₂/A₁ = 13.3), evenly spaced sampling folds that harmonic onto the alias frequency.</span></figcaption>
     </figure>
-    <p>Exposures are most commonly evenly spaced, as exposure times are usually held constant. For asteroids like this one, it is close to the worst choice in terms of period recovery. To explore why cadences alias, I evaluate observing cadences with a fixed number of observations N in an 8 h night, determining which ones suppress aliasing the most across the asteroids we expect to observe.</p>
+    <p>Exposures are most commonly evenly spaced, as exposure times are usually held constant, but for asteroids like this one, even spacing is close to the worst choice you could make in terms of period recovery. To explore why cadences alias, I evaluate observing cadences with a fixed number of observations N in an 8 h night, determining which ones suppress aliasing the most across the asteroids we expect to observe.</p>
 
-    <h2 id="sec-aliasmass">Alias Mass</h2>
+    <h2 id="sec-aliasmass">2. Alias Mass</h2>
     <p>For one asteroid and one cadence, we can project the asteroid’s light-curve model onto the exposure times to get a set of brightness measurements, fit a two-harmonic model to those measurements at every trial period, and then turn the residuals into a posterior over period. I define that asteroid's loss \(L\) as the part of that posterior that's more than 5% from the true period.</p>
     <div class="eq">$$\begin{gathered}p(f)\propto\exp\!\left[-\frac{\mathrm{RSS}(f)}{2\sigma^2}\right]\\ L=1-\sum_{|P(f)-P|<0.05P}p(f)\\ \mathcal{M}=\mathbb{E}_{\pi_{\mathrm{pop}}}\,\mathbb{E}_{\phi}\,L\end{gathered}$$</div>
     <p>We don't need noise trials to evaluate it, as the profile likelihood gives us an analytic way to account for noise; we just need to evaluate it over 16 evenly spaced phases (start points for the light curve). To make it a population criterion, I average it over 165 asteroids with archival light curves; that average, \(\mathcal{M}\), is the alias mass. As no noise is simulated, the score is deterministic and smooth in the exposure times, which makes it cheap to compute and possible to optimize directly.</p>
@@ -226,11 +225,11 @@
           </div>
         </div>
       </div>
-      <figcaption><span>Figure 2:</span> <span>Drag the exposures (the first and last stay fixed at 0 and 8 h) or pick a preset I've already computed. The plot shows the posterior over period for the selected asteroid under this cadence (green) and under uniform spacing (red, dashed), and the gold band demarcates the ±5% recovery window. The panel on the right displays this asteroid's \(L\) under this cadence and under uniform spacing, and the alias mass \(\mathcal{M}\) over all 165 asteroids with its 95% interval. Below it, a Monte Carlo simulation of the alias rate for this asteroid and for all 165 refines as trials accumulate.</span></figcaption>
+      <figcaption><span>Figure 2:</span> <span>Drag the exposures (the first and last stay fixed at 0 and 8 h) or pick a preset I've already computed. The plot shows the posterior over period for the selected asteroid under this cadence (green) and under uniform spacing (red, dashed), and the gold band marks the ±5% recovery window. The readout lists this asteroid's \(L\) under this cadence and under uniform spacing, and the alias mass \(\mathcal{M}\) over all 165 asteroids with its 95% interval. Below it, a Monte Carlo simulation of the alias rate for this asteroid and for all 165 refines as trials accumulate.</span></figcaption>
     </figure>
 
-    <h2 id="sec-check">Validation</h2>
-    <p>Alias mass is only useful for choosing cadences if it ranks cadences the same way the real simulated alias rate does. I use Monte Carlo trials of the alias rate as a reference. It simulates noisy observations many times per asteroid, runs the period search, and counts how often it misses the 5% window. Monte Carlo is accurate by design, but for evaluating cadences it is both slow and noisy. Alias mass should order cadences the same way at a much lower cost.</p>
+    <h2 id="sec-check">3. Validation</h2>
+    <p>Alias mass is only useful for choosing cadences if it ranks cadences the same way the simulated alias rate does. I use Monte Carlo trials of the alias rate as a reference. It simulates noisy observations many times per asteroid, runs the period search, and counts how often it misses the 5% window. Monte Carlo is accurate by design, but for evaluating cadences it is both slow and noisy. Alias mass should order cadences the same way at a much lower cost.</p>
     <figure class="am-fig" id="fig3">
       <div class="ctl">
         <div class="mode-pill" role="group" aria-label="Exposures per night">
@@ -256,7 +255,7 @@
       <figcaption><span>Figure 3:</span> <span>Alias mass compared to the Monte Carlo alias rate for 2,000 random cadences, 7 baseline cadences, and 25 designed cadences (5 folds × 5 optimizer replicates) at each N, over the 165 asteroid corpus. Spearman ρ is shown in the plot (0.931 at N = 8, 0.978 at N = 12). Click or use the arrow keys to select a cadence. Enter or the button loads it into Figure 2.</span></figcaption>
     </figure>
 
-    <h2 id="sec-results">Results</h2>
+    <h2 id="sec-results">4. Results</h2>
     <p>Cadences were designed by minimizing alias mass on four of five folds of the asteroid set and tested on the fifth, which they did not use. On held-out asteroids, the designed cadences lower the alias rate by 8.1–12.2 points against uniform spacing and 4.5–6.7 points against log spacing for N = 8–12. Against uniform spacing the gain is almost entirely from asteroids with P &lt; 4.4 h, while against log spacing it comes from asteroids with P ≥ 4.4 h. The designed cadences are thus at somewhat of a Pareto frontier between the two period regimes.</p>
     <figure class="am-fig" id="fig4">
       <div class="ctl">
@@ -270,7 +269,7 @@
         <div class="mode-pill" role="group" aria-label="Sort asteroids by">
           <button type="button" class="btn-mode" data-sort="period">Period</button>
           <button type="button" class="btn-mode" data-sort="gain">Gain</button>
-          <button type="button" class="btn-mode" data-sort="a2a1">A2/A1</button>
+          <button type="button" class="btn-mode" data-sort="a2a1">A₂/A₁</button>
           <button type="button" class="btn-mode" data-sort="a41">A₄² − A₁²</button>
         </div>
       </div>
@@ -281,7 +280,7 @@
           <div class="hud-row"><span class="hud-label">Asteroid</span><span class="hud-val--text" id="fig4-name">–</span></div>
           <div class="hud-row"><span class="hud-label">Period</span><span class="hud-val--text" id="fig4-P">–</span></div>
           <div class="hud-row"><span class="hud-label">Amplitude</span><span class="hud-val--text" id="fig4-amp">–</span></div>
-          <div class="hud-row"><span class="hud-label">A2/A1</span><span class="hud-val--text" id="fig4-a2a1">–</span></div>
+          <div class="hud-row"><span class="hud-label">A₂/A₁</span><span class="hud-val--text" id="fig4-a2a1">–</span></div>
           <div class="hud-row"><span class="hud-label">A₄² − A₁²</span><span class="hud-val--text" id="fig4-a41">–</span></div>
           <div class="hud-row"><span class="hud-label">Uniform</span><span class="hud-val--red" data-rate="uniform">–</span></div>
           <div class="hud-row"><span class="hud-label">Log</span><span class="hud-val--text" data-rate="log" style="color: var(--blue)">–</span></div>
@@ -308,7 +307,7 @@
     </figure>
     <p>The designed cadences do not help <i>every asteroid</i>, which makes sense, as they are not designed to. At N = 8, 56 of the 165 asteroids do worse under the designed cadence than under uniform spacing, and 53 of those have P ≥ 4.4 h. Above 4.4 h most failures are half-period solutions, which the period search's grid only allows in that range and which mostly come from light curves whose fourth harmonic outweighs the first (more about this in the paper). I think that this is likely a consequence of the loss function being a population average, as each cadence is a trade-off between the decision risks of different asteroids.</p>
 
-    <h2 id="sec-use">Cadences</h2>
+    <h2 id="sec-use">5. Cadences</h2>
     <p>The recommended cadences are designed <i>in sample</i> for N = 8–12. Pick N and the time of your first exposure, and the planner gives clock times for an 8 h night that you can copy or download as a CSV. Note that these are designed on a bright, high-amplitude-biased corpus, and these specific cadences are by design not validated in themselves.</p>
     <figure class="am-fig" id="fig5">
       <div class="ctl">
