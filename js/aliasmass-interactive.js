@@ -3,10 +3,10 @@
 // the text stay as published. Templates mirror paperfigs-mockup.html; js/aliasmass-figs.js draws them.
 const FIGS = { 'S4.F4': 'trade', 'S4.F6': 'half', 'S4.F7': 'mech', 'A0.F11.fig2': 'drop', 'A0.F12': 'noise' };
 const HINT = {
-  trade: 'Hover a point to see its cadence; click to keep it.',
-  half: 'Switch cadence or N; hover a point to see its light curve.',
-  mech: 'Drag an exposure (Uniform, Log, Recommended) and every row is recomputed.',
-  drop: 'Click an exposure or a bar to lose it.',
+  trade: 'Point at a cadence to see its exposures; tap or click to keep it.',
+  half: 'Switch cadence or N, then point at or tap an asteroid to see its light curve.',
+  mech: 'Drag an exposure, or move it with the arrow keys (Uniform, Log, Recommended), and every row is recomputed.',
+  drop: 'Select an exposure or a bar to lose it.',
   noise: 'Move σ along the noise sweep.',
 };
 const TEMPLATE = {

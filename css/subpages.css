@@ -81,7 +81,7 @@ nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(to bottom, rgba(7, 9, 26, 0.92) 0%, transparent 100%);
+  background: linear-gradient(to bottom, rgba(7, 9, 26, 0.92) 0%, rgba(7, 9, 26, 0.85) 60%, transparent 100%);
 }
 
 .nav-name {
@@ -400,11 +400,11 @@ html.has-section-nav { scroll-behavior: smooth; }
 #section-nav[data-visible="true"] { opacity: 1; transform: translate(-50%, -50%); pointer-events: auto; }
 #section-nav a {
   font-family: 'JetBrains Mono', monospace; font-size: 11px;
-  color: rgba(255,255,255,0.28); text-decoration: none;
+  color: rgba(255,255,255,0.5); text-decoration: none;
   padding: 4px 0; border-bottom: 1px solid transparent;
   transition: color 0.2s ease, border-color 0.2s ease;
 }
-#section-nav a:hover { color: rgba(255,255,255,0.7); }
+#section-nav a:hover { color: rgba(255,255,255,0.85); }
 #section-nav a[aria-current="true"] { color: var(--gold); border-bottom-color: var(--gold-dim); }
 @media (max-width: 1100px) { #section-nav { gap: 16px; } }
 @media (max-width: 740px) { #section-nav { display: none !important; } }

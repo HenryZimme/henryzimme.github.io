@@ -176,11 +176,13 @@ function initHalf() {
   document.querySelectorAll('#half [data-hc]').forEach(b => b.addEventListener('click', () => { m6.cad = b.dataset.hc; pills('#half [data-hc]', 'hc', m6.cad); drawHalf(); }));
   document.querySelectorAll('#half [data-nh]').forEach(b => b.addEventListener('click', () => { m6.N = +b.dataset.nh; pills('#half [data-nh]', 'nh', m6.N); drawHalf(); }));
   const svg = document.getElementById('half-plot');
-  svg.addEventListener('pointermove', e => {
+  const pickHalf = e => {
     if (!m6.geom) return; const r = svg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     let best = null, bd = 400; for (const p of m6.pts) { const d = (m6.geom.xs(p.x) - x) ** 2 + (m6.geom.ys(p.y) - y) ** 2; if (d < bd) { bd = d; best = p; } }
     if (best && best.m.id !== m6.sel) { m6.sel = best.m.id; drawHalf(); }
-  });
+  };
+  svg.addEventListener('pointermove', pickHalf);
+  svg.addEventListener('pointerdown', pickHalf);   // a tap on touch sends no pointermove
   pills('#half [data-hc]', 'hc', 'uniform'); pills('#half [data-nh]', 'nh', 0); drawHalf();
 }
 

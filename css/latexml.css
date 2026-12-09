@@ -12,10 +12,11 @@
 .ltx_authors { display: block; margin: 0 0 28px; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--gold); }
 .ltx_personname { color: var(--gold); }
 .ltx_author_notes, .ltx_contact { display: block; color: var(--text-dim); font-size: 12px; }
-.ltx_abstract { margin: 0 0 40px; padding: 20px 24px; border: 1px solid var(--panel-border); background: var(--panel); }
-.ltx_abstract .ltx_title_abstract { font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 400; color: var(--gold); text-transform: uppercase; letter-spacing: 0.1em; margin: 0 0 10px; }
-.ltx_abstract p { font-size: 16px; }
-.ltx_keywords, .ltx_classification { display: block; font-size: 14px; margin-top: 10px; }
+.ltx_abstract { margin: 0 0 20px; }
+.ltx_abstract .ltx_title_abstract { font-family: 'EB Garamond', serif; font-size: 21px; font-weight: 400; color: var(--text); margin: 0 0 12px; }
+.ltx_abstract p { color: var(--text-dim); }
+.ltx_keywords, .ltx_classification { display: block; font-size: 15px; font-style: italic; line-height: 1.6; margin: 0 0 8px; }
+.ltx_keywords_label { font-style: normal; color: var(--text); margin-right: 0.4em; }
 
 /* sections */
 .ltx_section > .ltx_title, .ltx_appendix > .ltx_title, .ltx_bibliography > .ltx_title {
