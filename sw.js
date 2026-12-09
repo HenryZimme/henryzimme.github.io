@@ -6,7 +6,10 @@
 //   - responses over MAX_CACHE_BYTES (PDFs) are left to the HTTP cache
 //
 // bump CACHE_VERSION when deploying changes to force all clients to re-fetch.
-const CACHE_VERSION = 'v76';
+// Page scripts and stylesheets carry ?v=<the same number> in their HTML: on the first visit after a
+// deploy the old worker still answers, and an unversioned URL would pair the new page with last
+// deploy's cached script (tests/asset-versions.test.mjs keeps the two in step).
+const CACHE_VERSION = 'v77';
 const CACHE_STATIC  = `static-${CACHE_VERSION}`;
 const CACHE_PAGES   = `pages-${CACHE_VERSION}`;
 const MAX_CACHE_BYTES = 2_000_000;
