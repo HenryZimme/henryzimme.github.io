@@ -23,10 +23,10 @@
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
   font: 15px/1.6 'EB Garamond', serif; color: var(--text-dim);
   opacity: 0; transform: translateY(4px);
-  transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1), transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
+  pointer-events: none; visibility: hidden;
+  transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1), transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.16s;
 }
-.pr-card[data-open="true"] { opacity: 1; transform: none; pointer-events: auto; }
+.pr-card[data-open="true"] { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition-delay: 0s; }
 .pr-card[data-side="above"] { transform: translateY(-4px); }
 .pr-card[data-side="above"][data-open="true"] { transform: none; }
 .pr-card .pr-body { max-height: 320px; overflow: hidden; }

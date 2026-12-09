@@ -10,13 +10,12 @@ import { popHalfWidth } from './aliasmass-mc-worker.js';
 const TEXT = {
   'name-this': 'This cadence', 'name-uniform': 'Uniform', 'name-log': 'Log', 'name-random': 'Random',
   'name-designed': 'Designed', 'name-recommended': 'Recommended',
-  'f1-true': 'True, P = {P} h', 'f1-fit': 'Fit, P = {P} h', 'f1-exposures': 'Exposures', 'f1-x': 'Time (h)', 'f1-y': 'mag',
+  'f1-true': 'True, P = {P} h', 'f1-fit': 'Fit, P = {P} h', 'f1-exposures': 'Exposures', 'f1-y': 'mag',
+  'f1-label': 'Light curve of {name} (P = {P} h) with {N} exposures; the period search returns {fit} h.',
   'f2-option': '{name} · {P} h', 'f2-unavailable': 'unavailable', 'f2-mc-pm': '{v} ± {h}', 'f2-mc-trials': '{n} · {s} s',
   'post-title': '{name}, P = {P} h', 'post-window': '±5% window', 'post-x': 'Period (h)',
   'f3-title': 'N = {N}, ρ = {rho} [{lo}, {hi}]', 'f3-other': 'Other named', 'f3-x': 'Alias mass', 'f3-y': 'Alias rate', 'f3-random-n': 'Random {n}', 'f3-designs': 'Designed (fold × replicate)', 'f3-design-n': 'Designed, fold {f}, replicate {r}',
   'base-clustered': 'Clustered', 'base-fibonacci': 'Fibonacci', 'base-prime': 'Prime', 'base-geometric': 'Geometric', 'base-geometric_rev': 'Reverse geometric',
-  'f4-title': 'Held-out alias rate, N = {N}', 'f4-mean': 'Mean', 'f4-footer': '{n} asteroids, sorted by {sort}',
-  'f4-sort-period': 'period', 'f4-sort-gain': 'gain over uniform', 'f4-sort-a2a1': 'A₂/A₁', 'f4-sort-a41': 'A₄² − A₁²', 'f4-a41': '{v} × 10⁻³ mag²',
   'tab1-all': 'All', 'tab1-lo': 'P < 4.4 h', 'tab1-hi': 'P ≥ 4.4 h',
   'f5-title': 'Recommended cadences, 8 h night', 'f5-this': 'N = {N}', 'f5-other': 'Other N',
   'f5-copied': 'Copied', 'f5-blocked': 'Copy is blocked here; use Download CSV.',
@@ -106,7 +105,7 @@ const DATA = '/data/aliasmass/';
 const load = f => fetch(DATA + f).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
 
 let models, baselines, recommended;
-const state = { N: 8, preset: 'recommended', times: [], ast: null };
+const state = { N: 8, preset: 'uniform', times: [], ast: null };   // opens on the failure
 
 function presetTimes(preset, N) {
   if (preset === 'uniform') return baselines[N].uniform.slice();
@@ -114,36 +113,37 @@ function presetTimes(preset, N) {
   return recommended[N].slice();
 }
 
-// ---------------- Figure 1 ----------------
-function drawFig1() {
-  const svg = document.getElementById('fig1-svg'); if (!svg) return;
-  const m = models.find(x => x.id === '5745'), t = baselines[8].uniform, ph0 = m.u % 1;
-  // the fit is drawn at the argmax of the phase-averaged posterior, for the phase-0 lightcurve
-  const post = posteriorCurve(buildBases(t, F_FIT), t, m, F_FIT);
-  let best = 0; for (let i = 1; i < post.length; i++) if (post[i] > post[best]) best = i;
-  const y = t.map(h => mag(m, h, ph0)), fit = falcBestFit(t, y, Float64Array.of(F_FIT[best]));
-  const w = widthOf(svg);
-  sizeSvg(svg, w, 250);
-  const rows = legend(svg, w, m.name, [
-    { mark: '—', label: tx('f1-true', { P: m.P.toFixed(2) }), colour: COL.text },
-    { mark: '—', label: tx('f1-fit', { P: fit.P.toFixed(2) }), colour: COL.red },
-    { mark: '•', label: tx('f1-exposures'), colour: COL.red }]);
-  const L = 40, R = 8, T = 18 + rows * 14, B = 34, h = 220 + T, W = w - L - R, H = h - T - B;
+// ---------------- Figure 1: light curve ----------------
+/** the selected asteroid's light curve with the exposures on it and the fit the period search returns:
+ *  the fit is refit at the posterior's peak and drawn green inside the ±5% window, red outside.
+ *  Same horizontal padding and 0–8 h scale as buildStrip(), so each dot sits over its handle. */
+function drawLightCurve(ast, times, curve) {
+  const svg = document.getElementById('fig2-lc'); if (!svg || !ast || !curve) return;
+  let best = 0; for (let i = 1; i < curve.length; i++) if (curve[i] > curve[best]) best = i;
+  const ph0 = ast.u % 1, y = times.map(h => mag(ast, h, ph0));
+  const fit = falcBestFit(times, y, Float64Array.of(F_PLOT[best]));
+  const ok = Math.abs(fit.P - ast.P) <= TOL_FRAC * ast.P, c = ok ? COL.green : COL.red;
+  const w = widthOf(strip.svg || svg);
+  sizeSvg(svg, w, 200);
+  const rows = legend(svg, w, ast.name, [
+    { mark: '—', label: tx('f1-true', { P: ast.P.toFixed(2) }), colour: COL.text },
+    { mark: '—', label: tx('f1-fit', { P: fit.P.toFixed(2) }), colour: c },
+    { mark: '•', label: tx('f1-exposures'), colour: c }]);
+  const L = 14, R = 14, T = 14 + rows * 14, h = T + 150, W = w - L - R, H = 138;
   svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
   const xs = hr => L + hr / SPAN_HR * W;
-  const curve = [], fitc = [];
-  for (let i = 0; i <= 400; i++) { const hr = SPAN_HR * i / 400; curve.push([hr, mag(m, hr, ph0)]); fitc.push([hr, fit.at(hr)]); }
-  const all = [...curve, ...fitc].map(p => p[1]), lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.08;
-  const ys = v => T + (v - (lo - pad)) / (hi - lo + 2 * pad) * H;      // magnitudes: brighter (smaller) up
-  el('path', { class: 'ax', d: `M${L},${T}V${T + H}H${L + W}` }, svg);
-  for (let k = 0; k <= 8; k++) { el('line', { class: 'ax', x1: xs(k), x2: xs(k), y1: T + H, y2: T + H + 4 }, svg); text(svg, xs(k), T + H + 16, String(k), { class: 'tk', 'text-anchor': 'middle' }); }
-  text(svg, L + W, T + H + 30, tx('f1-x'), { class: 'tk', 'text-anchor': 'end' });
-  text(svg, L - 8, T + 4, tx('f1-y'), { class: 'tk', 'text-anchor': 'end' });
+  const tc = [], fc = [];
+  for (let i = 0; i <= 400; i++) { const hr = SPAN_HR * i / 400; tc.push([hr, mag(ast, hr, ph0)]); fc.push([hr, fit.at(hr)]); }
+  const all = [...tc, ...fc].map(q => q[1]), lo = Math.min(...all), hi = Math.max(...all), pad = (hi - lo) * 0.08 || 0.01;
+  const ys = v => T + 6 + (v - (lo - pad)) / (hi - lo + 2 * pad) * (H - 6);      // magnitudes: brighter (smaller) up
+  text(svg, L, T + 2, tx('f1-y'), { class: 'tk' });
   const path = pts => 'M' + pts.map(([a, b]) => `${xs(a).toFixed(1)},${ys(b).toFixed(1)}`).join('L');
-  el('path', { d: path(curve), fill: 'none', stroke: COL.text, 'stroke-width': 1.4, 'stroke-opacity': 0.8 }, svg);
-  el('path', { d: path(fitc), fill: 'none', stroke: COL.red, 'stroke-width': 1.4, 'stroke-dasharray': '5 4' }, svg);
-  t.forEach((hr, i) => el('circle', { cx: xs(hr), cy: ys(y[i]), r: 4.5, fill: COL.red }, svg));
-  svg.setAttribute('aria-label', `Lightcurve of ${m.name} (P = ${m.P.toFixed(2)} h) with eight uniform exposures; the best two-harmonic fit has P = ${fit.P.toFixed(2)} h.`);
+  el('path', { d: path(tc), fill: 'none', stroke: COL.text, 'stroke-width': 1.4, 'stroke-opacity': 0.8 }, svg);
+  el('path', { class: 'lc-fit', d: path(fc), fill: 'none', stroke: c, 'stroke-width': 1.4, 'stroke-dasharray': '4 3' }, svg);
+  times.forEach((hr, i) => el('circle', { cx: xs(hr).toFixed(2), cy: ys(y[i]).toFixed(2), r: 4.5, fill: c }, svg));
+  svg.dataset.state = ok ? 'ok' : 'alias';
+  svg.dataset.fitP = fit.P.toFixed(3);
+  svg.setAttribute('aria-label', tx('f1-label', { name: ast.name, P: ast.P.toFixed(2), N: times.length, fit: fit.P.toFixed(2) }));
 }
 
 // ---------------- Figure 2 ----------------
@@ -296,7 +296,7 @@ function update() {
 function sendRun() {
   const ast = state.ast, N = state.N, key = `${ast.id}|${N}`;
   fig2.dirty = false; runId += 1; fig2.inflight = runId;
-  fig2.sent = { id: runId, key, ast, preset: state.preset };
+  fig2.sent = { id: runId, key, ast, preset: state.preset, times: state.times.slice() };
   fig2.models ||= models.map(m => ({ coeffs: m.coeffs, P: m.P, u: m.u }));
   const focus = { model: fig2.models[models.indexOf(ast)], nPlot: F_PLOT.length,
                   refs: refCache.has(key) ? null : { uniform: baselines[N].uniform, log: baselines[N].log, recommended: recommended[N] } };
@@ -313,10 +313,10 @@ function drawLatest() {
   if (state.pinKey !== sent.key) { state.pinKey = sent.key; state.pin = ref.peak; }   // y-axis pinned per asteroid and N
   state.pin = Math.max(state.pin, peak(d.curve));
   drawPosterior(d.curve, ref.curve, state.pin, sent.ast, sent.preset);
+  drawLightCurve(sent.ast, sent.times, d.curve);
   const hudAst = document.getElementById('hud-ast');
   hudAst.textContent = fmt(d.am); hudAst.style.color = sent.preset === 'custom' ? COL.green : seriesColour(sent.preset);
   hudAst.dataset.state = fig2.inflight || fig2.dirty ? 'pending' : 'done';
-  document.getElementById('hud-uni').textContent = fmt(ref.am);
 }
 
 /** the page computes Figure 2 itself only when the worker is unavailable. */
@@ -326,9 +326,9 @@ function updateSync() {
   const uni = uniformFor(ast, state.N);
   const curve = posteriorCurve(buildBases(t, F_PLOT), t, ast, F_PLOT);
   drawPosterior(curve, uni.curve, yPin(ast, state.N, curve));
+  drawLightCurve(ast, t, curve);
   const hudAst = document.getElementById('hud-ast');
   hudAst.textContent = fmt(am); hudAst.style.color = state.preset === 'custom' ? COL.green : seriesColour(state.preset);
-  document.getElementById('hud-uni').textContent = fmt(uni.am);
   hudAst.dataset.state = 'done';
   mcRequest();
 }
@@ -348,7 +348,7 @@ const MC_GAP0 = 350, MC_GAP_MAX = 1600, MC_GROW = 1.45, MC_IDLE_MS = 400, MC_DUT
 const mc = { worker: null, key: '', n: null, k: null, done: false, timer: 0, gap: MC_GAP0, shown: {}, idle: 0,
              onScreen: false, active: 0, since: 0, runs: 0 };
 const mcDuty = () => MC_DUTY[typeof PERF !== 'undefined' ? PERF.tier : 1] ?? 0.5;
-const mcLive = () => mc.onScreen && !document.hidden;
+const mcLive = () => mc.onScreen && !document.hidden && document.getElementById('hud-more')?.open !== false;   // folded away: hold
 
 function mcRequest() {
   if (!mc.worker) return;
@@ -524,6 +524,7 @@ function initFig2() {
     };
     new IntersectionObserver(es => { mc.onScreen = es.at(-1).isIntersecting; mcVisibility(); }).observe(document.getElementById('fig2'));
     document.addEventListener('visibilitychange', mcVisibility);
+    document.getElementById('hud-more')?.addEventListener('toggle', mcVisibility);
   } catch (err) { mc.worker = null; document.getElementById('hud-mc-all').textContent = tx('f2-unavailable'); }
   buildStrip(); syncButtons(); update();
 }
@@ -540,7 +541,6 @@ function loadCadence(times) {
 // ---------------- shared ----------------
 const dataCache = {};
 const loadN = (kind, N) => (dataCache[`${kind}${N}`] ??= load(`${kind}_N${N}.json`));
-const ramp = r => `rgba(226,221,212,${(0.06 + 0.8 * Math.min(1, Math.max(0, r))).toFixed(3)})`;
 
 /** small exposure strip, 0 to 8 h. */
 function miniStrip(svg, times, colour) {
@@ -668,114 +668,6 @@ function initFig3() {
   return setFig3N(8);
 }
 
-// ---------------- Figure 4 ----------------
-const STRATS = () => [['uniform', tx('name-uniform'), COL.red], ['log', tx('name-log'), COL.blue], ['random', tx('name-random'), COL.random], ['design', tx('name-designed'), COL.green]];
-const SORTS = new Proxy({}, { get: (_, k) => TEXT[`f4-sort-${k}`] });
-const f4 = { N: 8, sort: 'period', data: null, byId: null, order: [], sel: '5745', geom: null };
-const curveCache = new Map();
-
-async function setFig4N(N) {
-  f4.N = N;
-  document.querySelectorAll('#fig4 [data-n4]').forEach(b => setPressed(b, +b.dataset.n4 === N));
-  const d = await loadN('heldout', N);
-  if (f4.N !== N) return;
-  f4.data = d; f4.byId = new Map(d.rows.map(r => [r.id, r]));
-  orderFig4(); drawFig4();
-}
-
-function orderFig4() {
-  const M = new Map(models.map(m => [m.id, m])), rows = f4.data.rows;
-  const key = { period: r => M.get(r.id).P, gain: r => -(r.uniform - r.design), a2a1: r => M.get(r.id).a2a1, a41: r => M.get(r.id).a41 }[f4.sort];
-  f4.order = rows.map(r => r.id).sort((a, b) => key(f4.byId.get(a)) - key(f4.byId.get(b)));
-  document.querySelectorAll('#fig4 [data-sort]').forEach(b => setPressed(b, b.dataset.sort === f4.sort));
-}
-
-function drawFig4() {
-  const svg = document.getElementById('fig4-matrix'), d = f4.data; if (!d) return;
-  const cw = Math.floor(svg.parentElement.clientWidth), LBL = 74, MW = 50, n = f4.order.length;
-  const cellW = Math.max(4, (cw - LBL - MW) / n), w = Math.ceil(LBL + n * cellW + MW), rowH = 24;
-  sizeSvg(svg, w, 200);
-  const rows = legend(svg, Math.min(w, cw), tx('f4-title', { N: f4.N }), [
-    { mark: '■', label: '0', colour: ramp(0), labelColour: COL.random }, { mark: '■', label: '0.5', colour: ramp(0.5), labelColour: COL.random }, { mark: '■', label: '1', colour: ramp(1), labelColour: COL.random }]);
-  const T = 24 + rows * 14, h = T + 4 * rowH + 26;
-  svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
-  f4.geom = { LBL, cellW, T, rowH, w };
-  text(svg, w, T - 8, tx('f4-mean'), { class: 'tk', 'text-anchor': 'end' });
-  STRATS().forEach(([k, label, c], r) => {
-    const y = T + r * rowH;
-    text(svg, 0, y + rowH / 2 + 2, label, { class: 'lg', fill: c });
-    const g = el('g', { class: 'matrix-cell-row' }, svg);
-    f4.order.forEach((id, j) => el('rect', { x: (LBL + j * cellW).toFixed(2), y: y + 2, width: (cellW + 0.4).toFixed(2), height: rowH - 4, fill: ramp(f4.byId.get(id)[k]) }, g));
-    const mean = d.rows.reduce((s, x) => s + x[k], 0) / d.rows.length;
-    const t = text(svg, w, y + rowH / 2 + 3, fmt(mean), { class: 'lg', fill: c, 'text-anchor': 'end' });
-    t.setAttribute('data-mean', k);
-  });
-  text(svg, LBL, T + 4 * rowH + 16, tx('f4-footer', { n, sort: SORTS[f4.sort] }), { class: 'tk' });
-  el('rect', { id: 'fig4-hover', y: T, height: 4 * rowH, width: cellW, fill: 'none', stroke: 'rgba(255,255,255,0.45)', 'stroke-width': 1, visibility: 'hidden' }, svg);
-  el('rect', { id: 'fig4-sel', y: T - 1, height: 4 * rowH + 2, width: cellW + 2, fill: 'none', stroke: COL.gold, 'stroke-width': 1.5 }, svg);
-  selectFig4(f4.sel);
-}
-
-function selectFig4(id, reveal = false) {
-  if (!f4.byId?.has(id)) return;
-  f4.sel = id;
-  const svg = document.getElementById('fig4-matrix'), j = f4.order.indexOf(id), { LBL, cellW } = f4.geom;
-  const x = LBL + j * cellW;
-  document.getElementById('fig4-sel').setAttribute('x', x - 1);
-  svg.dataset.selected = id;
-  if (reveal) {
-    const box = svg.parentElement;
-    if (x < box.scrollLeft + LBL || x > box.scrollLeft + box.clientWidth - 60) box.scrollLeft = Math.max(0, x - box.clientWidth / 2);
-  }
-  const m = models.find(a => a.id === id), r = f4.byId.get(id);
-  document.getElementById('fig4-name').textContent = m.name;
-  document.getElementById('fig4-P').textContent = `${m.P.toFixed(3)} h`;
-  document.getElementById('fig4-amp').textContent = `${m.amp.toFixed(2)} mag`;
-  document.getElementById('fig4-a2a1').textContent = m.a2a1.toFixed(2);
-  document.getElementById('fig4-a41').textContent = tx('f4-a41', { v: (1e3 * m.a41).toFixed(2).replace('-', '−') });
-  document.querySelectorAll('#fig4-panel [data-rate]').forEach(e => { e.textContent = fmt(r[e.dataset.rate]); });
-  const tb = document.querySelector('#fig4-fail tbody');
-  tb.replaceChildren();
-  [['uniform', tx('name-uniform')], ['log', tx('name-log')], ['design', tx('name-designed')]].forEach(([k, label]) => {
-    const f = r.fail[k], tr = document.createElement('tr');
-    [label, f.oneday, f.halfperiod, f.other, f.n_trials].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i) td.className = 'v'; tr.appendChild(td); });
-    tb.appendChild(tr);
-  });
-  const rec = recommended[f4.N], uni = baselines[f4.N].uniform;
-  const curve = t => {
-    const key = `${id}|${t.join(',')}`;
-    if (!curveCache.has(key)) curveCache.set(key, posteriorCurve(buildBases(t, F_PLOT), t, m, F_PLOT));
-    return curveCache.get(key);
-  };
-  plotPosterior(document.getElementById('fig4-post'), m, [
-    { curve: curve(rec), colour: COL.green, label: tx('name-recommended'), primary: true },
-    { curve: curve(uni), colour: COL.red, label: tx('name-uniform') }], 190);
-}
-
-function initFig4() {
-  const svg = document.getElementById('fig4-matrix');
-  const col = e => {
-    const r = svg.getBoundingClientRect(), { LBL, cellW } = f4.geom, j = Math.floor((e.clientX - r.left - LBL) / cellW);
-    return j >= 0 && j < f4.order.length ? j : -1;
-  };
-  svg.addEventListener('pointermove', e => {
-    const j = col(e), hv = document.getElementById('fig4-hover'); if (!hv) return;
-    if (j < 0) { hv.setAttribute('visibility', 'hidden'); return; }
-    hv.setAttribute('x', f4.geom.LBL + j * f4.geom.cellW); hv.setAttribute('visibility', 'visible');
-  });
-  svg.addEventListener('pointerleave', () => document.getElementById('fig4-hover')?.setAttribute('visibility', 'hidden'));
-  svg.addEventListener('click', e => { const j = col(e); if (j >= 0) selectFig4(f4.order[j]); });
-  svg.addEventListener('keydown', e => {
-    const pos = f4.order.indexOf(f4.sel), n = f4.order.length;
-    const to = { ArrowRight: pos + 1, ArrowLeft: pos - 1, PageUp: pos + 10, PageDown: pos - 10, Home: 0, End: n - 1 }[e.key];
-    if (to === undefined) return;
-    e.preventDefault(); selectFig4(f4.order[Math.min(n - 1, Math.max(0, to))], true);
-  });
-  document.querySelectorAll('#fig4 [data-n4]').forEach(b => b.addEventListener('click', () => setFig4N(+b.dataset.n4)));
-  document.querySelectorAll('#fig4 [data-sort]').forEach(b => b.addEventListener('click', () => { f4.sort = b.dataset.sort; if (f4.data) { orderFig4(); drawFig4(); } }));
-  return setFig4N(8);
-}
-
 // ---------------- Table 1 ----------------
 async function initTab1() {
   const cv = await load('crossval.json'), tb = document.querySelector('#tab1 tbody');
@@ -848,17 +740,13 @@ async function boot() {
   readColours();
   await document.fonts.ready;
   [{ models }, { baselines }, { recommended }] = await Promise.all(['models.json', 'baselines.json', 'recommended.json'].map(load));
-  // A_k = hypot(a_k, b_k) of the truth model's coefficients [c0, a1, b1, a2, b2, ...] (mag)
-  const amp = (c, k) => 2 * k < c.length ? Math.hypot(c[2 * k - 1], c[2 * k]) : 0;
-  models.forEach(m => { m.a41 = amp(m.coeffs, 4) ** 2 - amp(m.coeffs, 1) ** 2; });
-  drawFig1();
   initFig2();
   initFig5();
-  await Promise.all([initFig3(), initFig4(), initTab1()]);
+  await Promise.all([initFig3(), initTab1()]);
   let last = 0;
   new ResizeObserver(() => {
     const w = document.getElementById('fig2').clientWidth; if (w === last) return; last = w;
-    drawFig1(); buildStrip(); if (worker && fig2.latest) drawLatest(); else update(); drawFig3(); drawFig4(); drawFig5();
+    buildStrip(); if (worker && fig2.latest) drawLatest(); else update(); drawFig3(); drawFig5();
   }).observe(document.getElementById('fig2'));
   if (new URLSearchParams(location.search).has('debug'))         // test handle: astcadence.html?debug
   window.astcadence = { loadCadence, state, models, baselines, recommended, fig3Selected: () => f3.data?.points[f3.sel], fig3Points: () => f3.data?.points || [] };

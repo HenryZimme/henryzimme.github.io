@@ -44,6 +44,7 @@ async function open(fig, name, btn) {
   img.hidden = true; live.hidden = false; figs.mount(name);
 }
 
+const toggles = {};
 for (const [id, name] of Object.entries(FIGS)) {
   const fig = document.getElementById(id); if (!fig) continue;
   const row = document.createElement('div'); row.className = 'am-toggle';
@@ -51,4 +52,12 @@ for (const [id, name] of Object.entries(FIGS)) {
   btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', name);
   btn.addEventListener('click', () => open(fig, name, btn));
   row.appendChild(btn); fig.querySelector(':scope > figcaption').before(row);
+  toggles[id] = { fig, name, btn };
+}
+
+// ?open=<figure id> (from /astcadence) opens that figure's interactive version on load
+const want = new URLSearchParams(location.search).get('open');
+if (want && Object.hasOwn(toggles, want)) {
+  const { fig, name, btn } = toggles[want];
+  open(fig, name, btn).then(() => fig.scrollIntoView({ block: 'start' }));
 }

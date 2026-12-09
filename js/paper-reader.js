@@ -27,11 +27,15 @@
   const retClose = el('button', { type: 'button', 'aria-label': 'Dismiss' }, 'Dismiss');
   ret.append(retBack, retClose);
   document.body.appendChild(ret);
-  let origin = null;
+  let origin = null, echo = null;      // echo: the hash jump() just navigated to
   const hideReturn = () => { ret.dataset.open = 'false'; origin = null; };
   retBack.addEventListener('click', () => { hideReturn(); history.back(); });
   retClose.addEventListener('click', hideReturn);
   addEventListener('popstate', e => {
+    // Chrome fires popstate for jump()'s own fragment navigation, and a browser may hand that entry a
+    // copy of the state written just before. Back and Forward land on another hash, so they pass.
+    if (echo !== null && location.hash === echo) { echo = null; return; }
+    echo = null;
     hideReturn();
     const y = e.state && e.state.prY;
     if (typeof y === 'number') { root.style.scrollBehavior = 'auto'; scrollTo(0, y); requestAnimationFrame(() => { root.style.scrollBehavior = ''; }); }
@@ -52,6 +56,7 @@
       const flash = t.matches('section') ? t.querySelector(':scope > .ltx_title') : t;
       if (flash) { flash.style.animation = 'none'; void flash.offsetWidth; flash.style.animation = ''; }
     } else {
+      echo = hash;
       location.hash = hash;
     }
     requestAnimationFrame(() => { root.style.scrollBehavior = ''; });
@@ -125,7 +130,13 @@
     card.style.top = `${top + scrollY}px`; card.style.left = `${left + scrollX}px`;
     card.dataset.side = side; card.dataset.open = 'true';
   }
-  function hide() { clearTimeout(showTimer); card.dataset.open = 'false'; current = null; }
+  // closed, the card goes back to the corner once it has faded, so it never widens the page
+  let parkTimer = 0;
+  function hide() {
+    clearTimeout(showTimer); card.dataset.open = 'false'; current = null;
+    clearTimeout(parkTimer);
+    parkTimer = setTimeout(() => { if (card.dataset.open !== 'true') { card.style.left = '0px'; card.style.top = '0px'; } }, 200);
+  }
   const hideSoon = () => { clearTimeout(hideTimer); hideTimer = setTimeout(hide, 180); };
 
   const REF = 'a.ltx_ref[href^="#"]:not([href="#main"])';
