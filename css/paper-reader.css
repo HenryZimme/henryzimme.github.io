@@ -1,0 +1,195 @@
+/* paper-reader.css | reading aids for LaTeXML paper pages (js/paper-reader.js):
+   in-place previews of references, a contents outline, landing highlights,
+   table tools and the citation block. Tokens come from subpages.css. */
+
+/* ---------- landing: where an in-page link arrives ---------- */
+.ltx_document [id] { scroll-margin-top: 96px; }
+@keyframes pr-landed { from { background-color: rgba(196, 162, 88, 0.16); } to { background-color: transparent; } }
+.ltx_bibitem:target, .ltx_figure:target, .ltx_table:target, table.ltx_equation:target,
+.ltx_section:target > .ltx_title, .ltx_subsection:target > .ltx_title, .ltx_subsubsection:target > .ltx_title,
+.ltx_appendix:target > .ltx_title, .ltx_paragraph:target > .ltx_title {
+  animation: pr-landed 2.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ltx_bibitem:target, .ltx_figure:target, .ltx_table:target, table.ltx_equation:target { background-color: rgba(196, 162, 88, 0.08); }
+}
+
+/* ---------- preview card ---------- */
+.pr-card {
+  position: absolute; z-index: 400; box-sizing: border-box;
+  width: min(440px, calc(100vw - 24px));
+  padding: 16px 18px 14px;
+  background: #0b0e1f; border: 1px solid rgba(196, 162, 88, 0.22); border-radius: 3px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 6px rgba(0, 0, 0, 0.35);
+  font: 15px/1.6 'EB Garamond', serif; color: var(--text-dim);
+  opacity: 0; transform: translateY(4px);
+  transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1), transform 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+.pr-card[data-open="true"] { opacity: 1; transform: none; pointer-events: auto; }
+.pr-card[data-side="above"] { transform: translateY(-4px); }
+.pr-card[data-side="above"][data-open="true"] { transform: none; }
+.pr-card .pr-body { max-height: 320px; overflow: hidden; }
+.pr-card .pr-clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; }
+.pr-card .pr-title { color: var(--text); margin: 0 0 6px; font-size: 16px; }
+.pr-card .pr-title .ltx_tag { color: var(--gold); margin-right: 0.4em; }
+.pr-card p { margin: 0; }
+.pr-card img { display: block; width: 100%; height: auto; max-height: 200px; object-fit: contain; background: #fff; margin: 0 0 10px; }
+.pr-card .ltx_caption { font: 15px/1.55 'EB Garamond', serif; color: var(--text-dim); margin: 0; padding: 0; border: 0; }
+.pr-card .ltx_tag_figure, .pr-card .ltx_tag_table { color: var(--gold); }
+.pr-card math { color: inherit; }
+.pr-card table.ltx_equation { margin: 4px 0; width: 100%; display: table; }
+.pr-card .ltx_bibitem { list-style: none; margin: 0; padding: 0; text-indent: 0; font-size: 15px; }
+.pr-card a { color: var(--gold); border-bottom: 1px solid var(--gold-dim); text-decoration: none; }
+.pr-go {
+  display: inline-block; margin-top: 12px; font: 11px 'JetBrains Mono', monospace;
+  color: var(--text-dim) !important; border-bottom: 1px solid rgba(226, 221, 212, 0.4) !important;
+}
+.pr-go:hover { color: var(--gold) !important; border-bottom-color: var(--gold) !important; }
+@media (hover: hover) { .pr-card[data-mode="hover"] .pr-go { display: none; } }
+
+/* ---------- return chip after a long jump ---------- */
+.pr-return {
+  position: fixed; z-index: 350; left: 50%; bottom: 40px;
+  transform: translate(-50%, 8px); opacity: 0; pointer-events: none;
+  display: flex; align-items: center; gap: 2px;
+  background: #0b0e1f; border: 1px solid rgba(196, 162, 88, 0.3);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+  transition: opacity 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.pr-return[data-open="true"] { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.pr-return button {
+  font: 11px 'JetBrains Mono', monospace; color: var(--gold); background: none; border: 0;
+  padding: 0 14px; height: 40px; cursor: pointer;
+}
+.pr-return button + button { color: var(--text-dim); border-left: 1px solid var(--panel-border); }
+.pr-return button:hover { color: var(--text); }
+
+/* ---------- outline: left margin on wide screens ---------- */
+.pr-outline { display: none; }
+.pr-outline ol { list-style: none; margin: 0; padding: 0; }
+.pr-outline a {
+  display: flex; gap: 0.55em; text-decoration: none; border: 0;
+  color: var(--text-dim); font: 14.5px/1.35 'EB Garamond', serif; padding: 4px 0;
+  transition: color 0.15s ease;
+}
+.pr-outline a:hover { color: var(--text); }
+.pr-outline .pr-num { flex: none; min-width: 1.5em; color: rgba(196, 162, 88, 0.7); font-variant-numeric: tabular-nums; }
+.pr-outline li > ol { display: none; margin: 2px 0 8px; padding-left: 12px; border-left: 1px solid var(--panel-border); }
+.pr-outline li > ol a { font-size: 13.5px; padding: 3px 0; }
+.pr-outline li.is-current > a { color: var(--text); }
+.pr-outline li.is-current > ol { display: block; }
+.pr-outline li > ol li.is-current > a { color: var(--gold); }
+
+@media (min-width: 1280px) {
+  html.has-paper-outline #section-nav { display: none !important; }
+  .pr-outline {
+    --w: clamp(190px, calc(50vw - 372px - 88px), 244px);
+    display: block; position: fixed; z-index: 50; top: 112px;
+    left: calc(50vw - 372px - 56px - var(--w)); width: var(--w);
+    max-height: calc(100vh - 160px); overflow-y: auto; overscroll-behavior: contain;
+    scrollbar-width: thin; scrollbar-color: rgba(196, 162, 88, 0.25) transparent;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+  }
+  .pr-outline[data-visible="true"] { opacity: 1; pointer-events: auto; }
+  .pr-contents-btn, .pr-sheet { display: none !important; }
+}
+
+/* ---------- contents button and sheet below 1280px ---------- */
+.pr-contents-btn {
+  position: fixed; z-index: 300; right: 40px; bottom: 40px; height: 44px; padding: 0 16px;
+  background: var(--panel); border: 1px solid var(--panel-border); border-radius: 0;
+  font: 11px 'JetBrains Mono', monospace; color: var(--gold); cursor: pointer;
+  opacity: 0; pointer-events: none; transition: opacity 0.25s ease, border-color 0.2s ease;
+}
+.pr-contents-btn.visible { opacity: 1; pointer-events: auto; }
+.pr-contents-btn:hover { border-color: var(--gold); }
+@media (max-width: 1279px) { html.has-paper-outline #back-to-top { display: none !important; } }
+
+.pr-sheet {
+  box-sizing: border-box; margin: 0; padding: 0; border: 1px solid rgba(196, 162, 88, 0.22);
+  background: #0b0e1f; color: var(--text-dim);
+  position: fixed; inset: auto 40px 96px auto; width: 380px; max-width: calc(100vw - 32px);
+  max-height: min(72vh, 640px); overflow: hidden; display: none; flex-direction: column;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+}
+.pr-sheet[open] { display: flex; animation: pr-sheet-in 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes pr-sheet-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.pr-sheet::backdrop { background: rgba(3, 4, 12, 0.6); }
+.pr-sheet-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 18px; border-bottom: 1px solid var(--panel-border);
+}
+.pr-sheet-head h2 { margin: 0; font: 18px 'EB Garamond', serif; color: var(--text); }
+.pr-sheet-head button { font: 11px 'JetBrains Mono', monospace; color: var(--text-dim); background: none; border: 0; padding: 10px 0 10px 12px; cursor: pointer; }
+.pr-sheet-head button:hover { color: var(--gold); }
+.pr-sheet-head { flex: none; }
+.pr-sheet .pr-outline { display: block; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 18px 18px; }
+.pr-sheet .pr-outline li > ol { display: block; }
+.pr-sheet .pr-outline a { padding: 7px 0; font-size: 16px; }
+.pr-sheet .pr-outline li > ol a { font-size: 15px; padding: 6px 0; }
+
+@media (max-width: 740px) {
+  .pr-contents-btn { right: 20px; bottom: 20px; }
+  .pr-sheet { inset: auto 0 0 0; width: 100%; max-width: none; max-height: 78vh; border-width: 1px 0 0; }
+  .pr-return { left: 20px; bottom: 20px; transform: translateY(8px); }
+  .pr-return[data-open="true"] { transform: none; }
+}
+
+/* ---------- table tools ---------- */
+.pr-tools { display: flex; flex-wrap: wrap; gap: 6px 0; align-items: center; margin: 16px 0 0; }
+.pr-tools button {
+  font: 11px 'JetBrains Mono', monospace; color: var(--text-dim); background: none; border: 0;
+  border-bottom: 1px solid rgba(226, 221, 212, 0.4); padding: 8px 0 1px; margin-top: -8px; cursor: pointer;
+  transition: color 0.18s, border-color 0.18s;
+}
+.pr-tools button:hover { color: var(--gold); border-bottom-color: var(--gold); }
+.pr-status { font: 11px 'JetBrains Mono', monospace; color: var(--gold); margin-left: 12px; }
+
+/* ---------- citation block at the end ---------- */
+.paper-end { margin: 72px 0 0; padding-top: 28px; border-top: 1px solid var(--panel-border); }
+.paper-end h2 { font: 400 26px/1.2 'EB Garamond', serif; color: var(--text); margin: 0 0 18px; }
+.paper-end .paper-cite { font: 17px/1.65 'EB Garamond', serif; color: var(--text-dim); margin: 0 0 18px; }
+.paper-end pre {
+  margin: 0; padding: 16px 18px; overflow-x: auto; background: var(--panel); border: 1px solid var(--panel-border);
+  font: 12px/1.65 'JetBrains Mono', monospace; color: var(--text-dim); tab-size: 2;
+  white-space: pre-wrap; overflow-wrap: anywhere;
+}
+.paper-end .pr-tools { margin: 12px 0 32px; }
+.paper-end .paper-contact { font: 17px/1.65 'EB Garamond', serif; color: var(--text-dim); margin: 24px 0 0; }
+.paper-end .paper-contact a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--gold-dim); }
+.paper-end .paper-contact a:hover { border-bottom-color: var(--gold); }
+
+/* ---------- footnotes (marks rebuilt by paper-reader.js) ---------- */
+.pr-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+a.pr-fn {
+  position: relative; font: 500 0.7em/0 'EB Garamond', serif; vertical-align: super;
+  color: var(--gold); border: 0 !important; padding: 0 0.15em; margin-left: 0.05em; text-decoration: none; cursor: pointer;
+}
+a.pr-fn::before { content: ''; position: absolute; inset: -10px -6px; }   /* 24px+ hit area */
+a.pr-fn:hover, .ltx_note.is-active > a.pr-fn { color: var(--text); }
+.ltx_note_content .ltx_tag_note { color: var(--gold); margin-right: 0.45em; font-variant-numeric: tabular-nums; }
+.pr-card .ltx_note_content { display: block; font-size: 15px; }
+
+@media screen {
+  /* below 1280px the note leaves the line and opens from its mark; it stays in the reading order */
+  html.has-paper-outline .ltx_note_outer {
+    position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+  }
+}
+@media screen and (min-width: 1280px) {
+  /* side notes: floated into the empty right margin beside the line that cites them */
+  html.has-paper-outline .ltx_note_outer {
+    --w: clamp(180px, calc(50vw - 372px - 96px), 260px);
+    position: relative; height: auto; overflow: visible; clip: auto; white-space: normal;
+    float: right; clear: right; width: var(--w);
+    margin: 0.35em calc(-1 * var(--w) - 48px - (var(--page, 744px) - var(--measure, 744px)) / 2) 0.9em 0;
+    font: 14px/1.55 'EB Garamond', serif; color: rgba(226, 221, 212, 0.58);
+    transition: color 0.2s ease;
+  }
+  html.has-paper-outline .ltx_note.is-active > .ltx_note_outer { color: var(--text); }
+  html.has-paper-outline .ltx_note_outer.is-flash { animation: pr-note-flash 1.6s cubic-bezier(0.16, 1, 0.3, 1); }
+}
+@keyframes pr-note-flash { from { color: var(--text); background-color: rgba(196, 162, 88, 0.12); } to { background-color: transparent; } }
+
+@media print { .pr-card, .pr-return, .pr-outline, .pr-contents-btn, .pr-sheet, .pr-tools { display: none !important; } }

@@ -30,7 +30,7 @@
 .ltx_p { margin: 0 0 1em; }
 .ltx_document a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--gold-dim); }
 .ltx_document a:hover { border-bottom-color: var(--gold); }
-.ltx_font_typewriter { font-family: 'JetBrains Mono', monospace; font-size: 0.85em; color: var(--text); }
+.ltx_font_typewriter { font-family: 'JetBrains Mono', monospace; font-size: 0.8em; color: inherit; }   /* 0.8em: JBM caps 0.58em, x 0.44em vs Garamond 0.65/0.40 */
 .ltx_emph, .ltx_font_italic { font-style: italic; }
 .ltx_font_bold { font-weight: 500; color: var(--text); }
 .ltx_note_mark { color: var(--gold); }
@@ -38,8 +38,10 @@
 .ltx_note .ltx_note_type { display: none; }
 .ltx_itemize, .ltx_enumerate { margin: 0 0 1em 1.4em; }
 
-/* math: MathML inherits the page colour */
-.ltx_Math, math { color: var(--text); }
+/* math: same ink and face as the surrounding text. Garamond-Math (OFL, assets/fonts/garamond-math-OFL.txt)
+   is drawn to match EB Garamond; subset to the glyphs this paper's MathML uses */
+@font-face { font-family: 'Garamond Math'; font-display: swap; src: url(/assets/fonts/garamond-math.woff2) format('woff2'); }
+.ltx_Math, math { color: inherit; font-family: 'Garamond Math', math; }
 table.ltx_equation, table.ltx_equationgroup { display: block; width: 100%; max-width: 100%; margin: 18px 0 24px; overflow-x: auto; overflow-y: hidden; }
 table.ltx_equation > tbody, table.ltx_equationgroup > tbody { display: table; width: 100%; }
 .ltx_equation td, .ltx_equationgroup td { padding: 0; }
@@ -47,6 +49,16 @@ table.ltx_equation > tbody, table.ltx_equationgroup > tbody { display: table; wi
 .ltx_eqn_center_padleft, .ltx_eqn_center_padright { width: 50%; }
 .ltx_tag_equation { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--text-dim); text-align: right; white-space: nowrap; }
 math[display="block"] { overflow-x: auto; max-width: 100%; }
+
+/* measure: prose held to <=80 characters a line (WCAG 1.4.8), the top of the 45-80 single-column range,
+   since papers are scanned and cross-referenced more than read straight through. 560px / 7.05px (mean
+   EB Garamond character at 17px, measured) = 79. Figures and tables keep the full 744px page */
+.article-wrap--paper { --page: 744px; --measure: 560px; }
+.article-wrap--paper > header, .article-wrap--paper > .article-divider,
+.article-wrap--paper .ltx_document, .article-wrap--paper .paper-end { max-width: var(--measure); margin-inline: auto; }
+.article-wrap--paper .ltx_figure, .article-wrap--paper .ltx_table {
+  margin-inline: calc(-1 * max(0px, (min(var(--page), 100vw - 56px) - 100%) / 2));
+}
 
 /* figures and tables: the boxed research figure */
 .ltx_figure, .ltx_table {
