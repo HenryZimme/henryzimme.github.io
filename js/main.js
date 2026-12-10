@@ -102,9 +102,9 @@ const featured_objects = [
     elements: { a: 2.330469134, e: 0.243232989, i: 23.742289, Om: 5.944379, w: 59.756137, M: 72.849421 }, // JPL SBDB
     catalog_url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=19243&view=VOP",
     image_url: "/assets/pops/bunting_sub.jpeg",
-    card_url: "#card-cindygraber",
+    card_url: "#card-aliasmass",
     type: "Main-Belt Asteroid  |  Propagated sky position",
-    writeup: "19243 Bunting has no confirmed synodic rotation period. We determined it through R-band photometry at Phillips Academy Observatory, using the same open-source scheduler as my parallel campaign on 7605 Cindygraber. The marker tracks a 2-body propagation of its JPL SBDB elements to today; the magnitude is indicative."
+    writeup: "19243 Bunting has no confirmed synodic rotation period. We determined it through R-band photometry at Phillips Academy Observatory, trading off telescope time with my parallel campaign on 7605 Cindygraber. Our submission to the Minor Planet Bulletin is currently in preparation. The marker tracks a 2-body propagation of its JPL SBDB elements to today; the magnitude is indicative."
   },
   {
     name: "5745 1991 AN | V \u2248 17.9",
@@ -1695,7 +1695,7 @@ document.querySelectorAll('.card-toggle').forEach(function(btn) {
 });
 
 // on-load hash routing for direct research card links (e.g. henryzimmerman.net/#card-cep1347)
-const card_ids = ['card-cep1347', 'card-cindygraber', 'card-usgr', 'card-astcadence'];
+const card_ids = ['card-cep1347', 'card-cindygraber', 'card-usgr', 'card-aliasmass', 'card-astcadence'];
 const hash_target = window.location.hash.slice(1); // strip leading #
 if (card_ids.includes(hash_target)) {
   const card_el = document.getElementById(hash_target);

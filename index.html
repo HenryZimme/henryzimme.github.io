@@ -380,8 +380,8 @@
     }
 
 </style>
-  <link rel="stylesheet" href="/css/deferred.css?v=78" media="print" onload="this.media='all';this.onload=null" onerror="document.getElementById('deferred-fallback').disabled=false">
-  <noscript><link rel="stylesheet" href="/css/deferred.css?v=78"></noscript>
+  <link rel="stylesheet" href="/css/deferred.css?v=79" media="print" onload="this.media='all';this.onload=null" onerror="document.getElementById('deferred-fallback').disabled=false">
+  <noscript><link rel="stylesheet" href="/css/deferred.css?v=79"></noscript>
   <link rel="stylesheet" href="/css/sim.css" media="print" onload="this.media='all';this.onload=null">
   <noscript><link rel="stylesheet" href="/css/sim.css"></noscript>
   <style id="deferred-fallback" disabled>
@@ -2189,18 +2189,24 @@ body:has(.nav-hamburger.open) #back-to-top {
       <p class="research-intro">My research looks into how much an observation can actually tell us, and how we can understand, reach, and surpass those limits.</p>
       <div class="research-cards">
 
-        <div class="research-card" id="card-astcadence">
-          <div class="card-id"><span class="card-dot" style="--c:#d4693a"></span>Sole author, submitted to OJAp</div>
+        <div class="research-card" id="card-aliasmass">
+          <div class="card-id"><span class="card-dot" style="--c:#b07ecf"></span>Sole author, submitted to OJAp</div>
           <h3 class="card-title">Efficient Bayesian Cadence Design for Single-Night Asteroid Rotation-Period Recovery</h3>
           <p class="card-summary">We were observing 19243 Bunting and 7605 Cindygraber on Slooh, and our observation design plan was just: "observe whatever we need more data for tonight." After the aliasing got pretty bad even with more data, I started thinking about how to maximize the information we get from a given number of observations. In this paper, I define a cheap, analytic method to rank how likely a cadence is to return an aliased period, and use it to design cadences that recover periods more often.</p>
-          <div class="card-primary"><a class="card-link" href="/astcadence">Interactive Project Page &rarr;</a></div><div class="card-artifacts"><a class="artifact-link" href="/aliasmass">Paper &rarr;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://doi.org/10.48550/arXiv.2612.07100" target="_blank" rel="noopener">arXiv &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://github.com/HenryZimme/alias-mass" target="_blank" rel="noopener">Code &#8599;</a><span class="artifact-sep">/
-</span><a class="artifact-link ext" href="https://aas248-aas.ipostersessions.com/Default.aspx?s=E7-98-ED-CB-43-2D-58-D8-C9-FE-B6-29-15-77-85-68" target="_blank" rel="noopener">Poster &middot; AAS 248 &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://ui.adsabs.harvard.edu/abs/2026AAS...24810501Z/abstract" target="_blank" rel="noopener">ADS &#8599;</a></div>
+          <div class="card-primary"><a class="card-link" href="/aliasmass">Full Paper &rarr;</a></div><div class="card-artifacts"><a class="artifact-link" href="/filehost/aliasmass.pdf">PDF &darr;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://doi.org/10.48550/arXiv.2612.07100" target="_blank" rel="noopener">arXiv &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://github.com/HenryZimme/alias-mass" target="_blank" rel="noopener">Code &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://scixplorer.org/abs/2026arXiv261207100Z/abstract" target="_blank" rel="noopener">ADS &#8599;</a></div>
           <button class="card-toggle" aria-expanded="false" aria-controls="card-expand-4" aria-label="Read more about Bayesian cadence design">Read more</button>
           <div class="card-expand" id="card-expand-4">
-            <p class="card-body">A period search on one night of photometry returns a posterior over trial periods, and chooses the highest peak. Alias mass is the share of that posterior lying more than 5% from the true period, averaged over 16 rotation phases and 165 asteroids with archival light curves from the merged ALCDEF&ndash;LCDB corpus I built. It needs no simulated noise, so it is cheap and smooth enough to optimize directly.</p>
-            <p class="card-body">Alias mass ranks cadences almost the same way a 4,096-trial Monte Carlo alias rate does (Spearman &rho; = 0.979), using about six times fewer projection rows than Monte Carlo of equal &rho;. In five-fold cross-validation, cadences designed with it lower the held-out alias rate by 8.1&ndash;12.2 points against uniform spacing and 4.5&ndash;6.7 points against log spacing, for 8 to 12 exposures in an 8-hour night.</p>
-            <p class="card-body">The recommended cadences for N = 8&ndash;12 and the code are released. On the project page you can move exposures and watch the posterior change, check the alias-mass ranking against Monte Carlo, browse per-asteroid results, and export an observing plan for an asteroid of your own if you so choose.</p>
+            <p class="card-body">Alias mass is the third metric I tried. The first suppressed the sidelobes of the sampling window, which only predicts aliases for a sinusoid; this was naïve as 96% of the light curves in my AAS 248 corpus have a larger second harmonic than first. Naturally, it mispredicted where most aliases land, and I had to discard it. The loss needs to be determined by a high-fidelity model of the population you're trying to observe; abstract methods don't cut it.</p>
+            <p class="card-body">The second metric, which I presented at AAS 248, was more promising. I looked into Bayesian Experiment Design literature and went for Expected Information Gain: minimizing the entropy of the posterior over potential frequencies. It tracked the alias rate decently well on that corpus (ρ = 0.86, older validation setup so numbers are not comparable), but entropy rewards a sharper posterior whether or not the mass sits on the true period. In the paper's comparison, its rank correlation with the Monte Carlo alias rate is 0.40–0.69, at least 0.20 below alias mass in every configuration, so I replace it in the paper with a metric that's designed to match the scientific objectives of period recovery.</p>
+            <p class="card-body">The method definitely still has limits. It designs single nights only, it is validated within one (mostly) main-belt population, and it does not fix half-period aliases. For asteroids whose fourth harmonic outweighs the first, the half-period alias rate under the designed cadence still rises from 0.552 to 0.661 as the number of exposures grows. That seems like a mathematical feature of Fourier analysis itself, and probably won't be going anywhere. Along with the code, the recommended cadences for N = 8–12 are released for observers.</p>
           </div>
+        </div>
+
+        <div class="research-card" id="card-astcadence">
+          <div class="card-id"><span class="card-dot" style="--c:#d4693a"></span>Sole author, interactive companion to the paper</div>
+          <h3 class="card-title">Cadence Designer for Asteroid Rotation Periods</h3>
+          <p class="card-summary">On the project page, you can move exposures and watch the probabilities change for each frequency, check the alias-mass ranking against Monte Carlo, browse per-asteroid results, and export an observing plan for an asteroid of your own if you so choose.</p>
+          <div class="card-primary"><a class="card-link" href="/astcadence">Interactive Project Page &rarr;</a></div>
         </div>
 
         <div class="research-card" id="card-cep1347">
@@ -2774,7 +2780,7 @@ body:has(.nav-hamburger.open) #back-to-top {
 
 <button id="back-to-top" title="Back to top" aria-label="Back to top">↑</button>
 <script src="/js/perf.js?v=73" defer data-cfasync="false"></script>
-<script src="/js/main.js?v=78" defer data-cfasync="false"></script>
+<script src="/js/main.js?v=79" defer data-cfasync="false"></script>
 <script>
   // service worker: cache-first for static assets, network-first for HTML
   if ('serviceWorker' in navigator) {
@@ -2786,7 +2792,7 @@ body:has(.nav-hamburger.open) #back-to-top {
   const simObserver = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting) {
       const s = document.createElement('script');
-      s.src = '/js/cepheid-engine.js?v=78';
+      s.src = '/js/cepheid-engine.js?v=79';
       s.dataset.bootJson = '/data/master_data_boot.json';
       s.dataset.fullJson = '/data/master_data.json';
       document.body.appendChild(s);
