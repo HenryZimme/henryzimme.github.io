@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Henry Zimmerman | Astrophysics Researcher &amp; Writer</title>
-  <meta name="description" content="Astrophysics researcher, writer, and cross-country captain at Phillips Academy Andover. Cepheid variables, asteroid photometry, behavioral economics.">
+  <meta name="description" content="Henry Zimmerman of Phillips Academy Andover researches asteroid observing cadences and a binary Cepheid&#8217;s merger history, and writes on history and philosophy.">
   <meta property="og:title" content="Henry Zimmerman | Astrophysics Researcher &amp; Writer">
   <meta property="og:description" content="I'm a very confident person who is generally wary of confidence and false certainty (especially my own). Time-domain astronomy, philosophy, running, and a lot of reading.">
   <meta property="og:type" content="website">
@@ -324,7 +324,6 @@
     #star-tooltip   { position: fixed; opacity: 0; pointer-events: none; }
     #star-popover   { position: fixed; opacity: 0; pointer-events: none; }
     #object-modal   { position: fixed; inset: 0; opacity: 0; pointer-events: none; z-index: 400; display: flex; align-items: center; justify-content: center; }
-    #epilepsy-modal { position: fixed; inset: 0; opacity: 0; pointer-events: none; z-index: 1000; display: flex; align-items: center; justify-content: center; }
     #back-to-top    { position: fixed; opacity: 0; pointer-events: none; }
 
     /* ── print ── */
@@ -343,7 +342,7 @@
 
       /* hide everything that isn't content */
       #star-canvas, nav, #star-tooltip, #star-popover, #object-modal,
-      #epilepsy-modal, #back-to-top, #trail-card,
+      #back-to-top, #trail-card,
       #cepheid-sim, footer, .hero-arrow,
       .card-toggle, .card-expand { display: none !important; }
 
@@ -381,8 +380,8 @@
     }
 
 </style>
-  <link rel="stylesheet" href="/css/deferred.css" media="print" onload="this.media='all';this.onload=null" onerror="document.getElementById('deferred-fallback').disabled=false">
-  <noscript><link rel="stylesheet" href="/css/deferred.css"></noscript>
+  <link rel="stylesheet" href="/css/deferred.css?v=78" media="print" onload="this.media='all';this.onload=null" onerror="document.getElementById('deferred-fallback').disabled=false">
+  <noscript><link rel="stylesheet" href="/css/deferred.css?v=78"></noscript>
   <link rel="stylesheet" href="/css/sim.css" media="print" onload="this.media='all';this.onload=null">
   <noscript><link rel="stylesheet" href="/css/sim.css"></noscript>
   <style id="deferred-fallback" disabled>
@@ -476,8 +475,7 @@
     }
 
     /* modal */
-    /* z:400, must cover #trail-card/#back-to-top (z:300); sits below
-       #epilepsy-modal (z:1000), needs top z order */
+    /* z:400, must cover #trail-card/#back-to-top (z:300) */
     #object-modal {
       position: fixed;
       inset: 0;
@@ -1467,15 +1465,17 @@
     }
 
 
-    /* research before the simulator on all viewports (the sim contextualizes
-       CEP-1347, so research must come first on mobile too, not just desktop).
-       epilepsy modal is position:fixed, so order doesn't affect it visually. */
+    /* research comes before the simulator in the HTML and on desktop; on phones
+       the simulator goes first. Keyboard and screen-reader order follow the
+       HTML, so they match the desktop layout. */
     #sim-research-wrapper {
       display: flex;
       flex-direction: column;
     }
-    #research    { order: 1; }
-    #cepheid-sim { order: 2; }
+    @media (max-width: 740px) {
+      #cepheid-sim { order: 1; }
+      #research    { order: 2; }
+    }
 
     @media (max-width: 740px) {
       /* ── sections ─────────────────────────────────────────────────────────── */
@@ -1711,6 +1711,7 @@
     }
     .trail-card-logo { flex-shrink: 0; opacity: 0.9; }
     .trail-card-count { margin-left: auto; }
+    .trail-card-label, .trail-card-count { white-space: nowrap; }
     .trail-card-label {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
@@ -1865,78 +1866,6 @@
       animation: first-word-hint 1.8s ease 0.3s 2;
     }
 
-/* epilepsy warning modal */
-.epilepsy-card {
-  max-width: 400px;
-  margin: 2rem;
-  background: rgba(7,9,26,0.95);
-  border: 1px solid rgba(196,162,88,0.3);
-  border-radius: var(--radius-soft, 6px);
-  padding: 2rem;
-  font-family: 'JetBrains Mono', monospace;
-}
-.epilepsy-heading {
-  font-size: 11px;
-  color: var(--gold);
-  margin-bottom: 1rem;
-}
-.epilepsy-actions {
-  display: flex;
-  gap: 1rem;
-}
-.epilepsy-body {
-  font-size: 13px;
-  color: rgba(226,221,212,0.85);
-  line-height: 1.7;
-  margin-bottom: 1.5rem;
-}
-#epilepsy-modal {
-  display: flex;
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: rgba(7,9,26,0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.28s;
-}
-#epilepsy-modal.visible {
-  opacity: 1;
-  pointer-events: all;
-}
-#epilepsy-modal > div { pointer-events: none; }
-#epilepsy-modal.visible > div { pointer-events: auto; }
-.epilepsy-btn {
-  flex: 1;
-  padding: 0.6rem;
-  border-radius: var(--radius-soft, 6px);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-.epilepsy-btn--cancel {
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.15);
-  color: rgba(255,255,255,0.5);
-}
-.epilepsy-btn--cancel:hover {
-  border-color: rgba(255,255,255,0.28);
-  color: rgba(255,255,255,0.75);
-}
-.epilepsy-btn--confirm {
-  background: rgba(196,162,88,0.12);
-  border: 1px solid rgba(196,162,88,0.4);
-  color: var(--gold);
-}
-.epilepsy-btn--confirm:hover {
-  background: rgba(196,162,88,0.22);
-  border-color: rgba(196,162,88,0.65);
-}
 
 
 body:has(.nav-hamburger.open) #trail-card,
@@ -1952,6 +1881,31 @@ body:has(.nav-hamburger.open) #back-to-top {
     opacity: 0;
     pointer-events: none;
   }
+  /* phones: collapsed, the trail is just the favicon in the bottom-left corner,
+     opposite back-to-top; a tap opens the card from the same corner */
+  #trail-card {
+    left: 14px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  }
+  #trail-card.trail-collapsed {
+    transform: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--panel);
+  }
+  #trail-card.trail-collapsed .trail-grip {
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    writing-mode: horizontal-tb;
+    font-size: 0;
+    gap: 0;
+  }
+  #trail-card.trail-collapsed .trail-grip img { width: 20px; height: 20px; }
 }
 
 
@@ -2087,7 +2041,6 @@ body:has(.nav-hamburger.open) #back-to-top {
   const objs = [
     { ra: 83.625,  dec: -69.27,  color: '#c4a258' },
     { ra: 277.972, dec: -19.125, color: '#8ab8ff' },
-    { ra: 295.872, dec:  23.178, color: '#e8c97a' },
   ];
 
   for (const o of objs) {
@@ -2227,68 +2180,8 @@ body:has(.nav-hamburger.open) #back-to-top {
     </div>
   </section>
 
-  <!-- sim + research wrapper: flex column so css order can swap on desktop -->
+  <!-- research + sim wrapper: flex column so css order can put the sim first on phones -->
   <div id="sim-research-wrapper">
-  <section id="cepheid-sim">
-
-  <!-- description block -->
-  <div id="sim-info">
-    <h2 class="sim-title">OGLE-LMC-CEP-1347</h2>
-    <div class="sim-rule"></div>
-    <p class="sim-body">
-      This is the binary Cepheid I spent the past few months studying. The sim is built from real Fourier fits to six years of OGLE photometry; the same light curve I used to examine potential non-radial modes. You can use the mode buttons below to isolate the orbital motion, the pulsation cycle, or see both running simultaneously at their true physical frequency ratio.
-    </p>
-  </div>
-
-  <!-- telemetry HUD -->
-  <div id="hud-table">
-    <div class="hud-inner">
-      <div class="hud-row"><span class="hud-label">V-band mag</span><span id="hud-mag" class="hud-val hud-val--text">--</span></div>
-      <div class="hud-row"><span class="hud-label">T<sub>eff</sub> Cepheid</span><span style="display:flex;align-items:center;gap:6px;"><span id="hud-teff" class="hud-val hud-val--red">-- K</span><span id="hud-teff-swatch" style="display:inline-block;width:9px;height:9px;border-radius:50%;flex-shrink:0;transition:background 0.3s;"></span></span></div>
-      <div class="hud-row"><span class="hud-label">R&#8321; Cepheid</span><span id="hud-rad" class="hud-val hud-val--green">-- R&#9737;</span></div>
-      <div class="hud-row"><span class="hud-label" id="hud-phase-label">&#966;<sub>orb</sub> orbital</span><span id="hud-phase" class="hud-val hud-val--purple">--</span></div>
-    </div>
-  </div>
-
-  <!-- stage: canvas + plot overlay -->
-  <div id="sim-stage">
-    <canvas id="simCanvas" role="img" aria-label="Interactive simulation of the OGLE-LMC-CEP-1347 binary Cepheid system showing orbital and pulsation dynamics"></canvas>
-    <div id="hud-plot-container"></div>
-    <div id="sim-preview">
-      <div class="sim-loading-panel">
-        <span class="sim-load-line" id="sll-0">OGLE-LMC-CEP-1347</span>
-        <span class="sim-load-line" id="sll-1">A Cepheid variable in the Large Magellanic Cloud</span>
-        <span class="sim-load-line" id="sll-2">Binary system &middot; orbital period 58.85 days</span>
-        <span class="sim-load-line" id="sll-3">Pilecki et al. 2022 &middot; Espinoza-Arancibia &amp; Pilecki 2025</span>
-      </div>
-    </div>
-  </div>
-
-  <div id="sim-dock">
-  <div id="sim-controls">
-    <div class="mode-pill">
-      <button id="btn-orbital" class="btn-mode" onclick="window.setMode && window.setMode('orbital')">ORBITAL</button>
-      <button id="btn-pulsation" class="btn-mode" onclick="window.setMode && window.setMode('pulsation')">PULSATION</button>
-      <button id="btn-realtime" class="btn-mode" title="Physically accurate pulsation rate &#215;85">REAL-TIME &#9888;</button>
-    </div>
-  </div>
-  <p class="sim-params">K&#8321; = 28.5 km/s &middot; K&#8322; = 51.6 km/s &middot; P<sub>orb</sub> = 58.85 d &middot; Pulsation P<sub>puls</sub> = 0.690 d | Orbital and physical parameters from <a href="https://doi.org/10.3847/2041-8213/adb96b" target="_blank" rel="noopener" class="sim-cite">Espinoza-Arancibia &amp; Pilecki (2025)</a> and <a href="https://doi.org/10.3847/2041-8213/ac9fcc" target="_blank" rel="noopener" class="sim-cite">Pilecki et al. (2022)</a>.</p>
-  </div>
-
-</section>
-
-  <!-- epilepsy warning modal; must live outside #cepheid-sim (isolation:isolate breaks position:fixed) -->
-  <div id="epilepsy-modal" role="alertdialog" aria-modal="true" aria-labelledby="epilepsy-heading" aria-describedby="epilepsy-body">
-    <div class="epilepsy-card">
-      <div id="epilepsy-heading" class="epilepsy-heading">&#9888; Photosensitivity Warning</div>
-      <p class="epilepsy-body" id="epilepsy-body">Real-time mode shows the Cepheid pulsating with the true physical ratio between the 1O pulsation frequency and the orbital frequency. This produces rapid brightness changes at about 3 cycles per second that may affect people with photosensitive epilepsy or migraines. Do not enable if you have a history of photosensitive conditions.</p>
-      <div class="epilepsy-actions">
-        <button id="epilepsy-cancel" class="epilepsy-btn epilepsy-btn--cancel">Cancel</button>
-        <button id="epilepsy-confirm" class="epilepsy-btn epilepsy-btn--confirm">I understand, continue</button>
-      </div>
-    </div>
-  </div>
-
   <!-- research -->
   <section id="research" class="section">
     <div class="section-inner">
@@ -2371,6 +2264,53 @@ body:has(.nav-hamburger.open) #back-to-top {
       </div>
     </div>
   </section>
+
+  <section id="cepheid-sim">
+
+  <!-- description block -->
+  <div id="sim-info">
+    <h2 class="sim-title">OGLE-LMC-CEP-1347</h2>
+    <div class="sim-rule"></div>
+    <p class="sim-body">
+      This is the binary Cepheid I spent the past few months studying. The sim is built from real Fourier fits to six years of OGLE photometry; the same light curve I used to examine potential non-radial modes. Orbital mode runs the 58.85-day orbit in two minutes, with the Cepheid pulsing at its true rate, about 85 times per orbit. Pulsation mode slows a single 16.6-hour pulsation down to 3.5 seconds.
+    </p>
+  </div>
+
+  <!-- telemetry HUD -->
+  <div id="hud-table">
+    <div class="hud-inner">
+      <div class="hud-row"><span class="hud-label">V-band mag</span><span id="hud-mag" class="hud-val hud-val--text">--</span></div>
+      <div class="hud-row"><span class="hud-label">T<sub>eff</sub> Cepheid</span><span style="display:flex;align-items:center;gap:6px;"><span id="hud-teff" class="hud-val hud-val--red">-- K</span><span id="hud-teff-swatch" style="display:inline-block;width:9px;height:9px;border-radius:50%;flex-shrink:0;transition:background 0.3s;"></span></span></div>
+      <div class="hud-row"><span class="hud-label">R&#8321; Cepheid</span><span id="hud-rad" class="hud-val hud-val--green">-- R&#9737;</span></div>
+      <div class="hud-row"><span class="hud-label" id="hud-phase-label">&#966;<sub>orb</sub> orbital</span><span id="hud-phase" class="hud-val hud-val--purple">--</span></div>
+    </div>
+  </div>
+
+  <!-- stage: canvas + plot overlay -->
+  <div id="sim-stage">
+    <canvas id="simCanvas" role="img" aria-label="Interactive simulation of the OGLE-LMC-CEP-1347 binary Cepheid system showing orbital and pulsation dynamics"></canvas>
+    <div id="hud-plot-container"></div>
+    <div id="sim-preview">
+      <div class="sim-loading-panel">
+        <span class="sim-load-line" id="sll-0">OGLE-LMC-CEP-1347</span>
+        <span class="sim-load-line" id="sll-1">A Cepheid variable in the Large Magellanic Cloud</span>
+        <span class="sim-load-line" id="sll-2">Binary system &middot; orbital period 58.85 days</span>
+        <span class="sim-load-line" id="sll-3">Pilecki et al. 2022 &middot; Espinoza-Arancibia &amp; Pilecki 2025</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="sim-dock">
+  <div id="sim-controls">
+    <div class="mode-pill">
+      <button id="btn-orbital" class="btn-mode" onclick="window.setMode && window.setMode('orbital')">ORBITAL</button>
+      <button id="btn-pulsation" class="btn-mode" onclick="window.setMode && window.setMode('pulsation')">PULSATION</button>
+    </div>
+  </div>
+  <p class="sim-params">K&#8321; = 28.5 km/s &middot; K&#8322; = 51.6 km/s &middot; P<sub>orb</sub> = 58.85 d &middot; Pulsation P<sub>puls</sub> = 0.690 d | Orbital and physical parameters from <a href="https://doi.org/10.3847/2041-8213/adb96b" target="_blank" rel="noopener" class="sim-cite">Espinoza-Arancibia &amp; Pilecki (2025)</a> and <a href="https://doi.org/10.3847/2041-8213/ac9fcc" target="_blank" rel="noopener" class="sim-cite">Pilecki et al. (2022)</a>.</p>
+  </div>
+
+</section>
 
   </div><!-- #sim-research-wrapper -->
 
@@ -2519,7 +2459,7 @@ body:has(.nav-hamburger.open) #back-to-top {
         </div><!-- #writing-overflow -->
 
         <div class="writing-more-wrap">
-          <button class="writing-more-toggle" id="writing-more-btn" aria-expanded="false">4 more pieces ↓</button>
+          <button class="writing-more-toggle" id="writing-more-btn" aria-expanded="false">3 more pieces ↓</button>
         </div>
 
       </div>
@@ -2536,7 +2476,7 @@ body:has(.nav-hamburger.open) #back-to-top {
         <div class="highlights-row">
           <div class="highlights-year">2026&ndash;2027</div>
           <div class="highlights-item">
-            <h3>Brace Center for Gender Studies, <a href=assets/documents/Zimmerman_Brace_Prez.jpg>Fellow</a></h3>
+            <h3>Brace Center for Gender Studies, <a href="/assets/documents/Zimmerman_Brace_Prez.jpg">Fellow</a></h3>
             <p>I was selected to write and present to the community an archival research paper on Jewish masculinity in the World War II era. I found how the <i>American Jewish Year Book</i> systematically constructed idealized images of Jewish men that negotiated with secular preferences while remaining distinctively Jewish.</p>
           </div>
         </div>
@@ -2834,7 +2774,7 @@ body:has(.nav-hamburger.open) #back-to-top {
 
 <button id="back-to-top" title="Back to top" aria-label="Back to top">↑</button>
 <script src="/js/perf.js?v=73" defer data-cfasync="false"></script>
-<script src="/js/main.js?v=73" defer data-cfasync="false"></script>
+<script src="/js/main.js?v=78" defer data-cfasync="false"></script>
 <script>
   // service worker: cache-first for static assets, network-first for HTML
   if ('serviceWorker' in navigator) {
@@ -2846,7 +2786,7 @@ body:has(.nav-hamburger.open) #back-to-top {
   const simObserver = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting) {
       const s = document.createElement('script');
-      s.src = '/js/cepheid-engine.js';
+      s.src = '/js/cepheid-engine.js?v=78';
       s.dataset.bootJson = '/data/master_data_boot.json';
       s.dataset.fullJson = '/data/master_data.json';
       document.body.appendChild(s);

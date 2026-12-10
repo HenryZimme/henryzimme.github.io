@@ -88,8 +88,7 @@
     }
 
     /* modal */
-    /* z:400, must cover #trail-card/#back-to-top (z:300); sits below
-       #epilepsy-modal (z:1000), needs top z order */
+    /* z:400, must cover #trail-card/#back-to-top (z:300) */
     #object-modal {
       position: fixed;
       inset: 0;
@@ -1079,15 +1078,17 @@
     }
 
 
-    /* research before the simulator on all viewports (the sim contextualizes
-       CEP-1347, so research must come first on mobile too, not just desktop).
-       epilepsy modal is position:fixed, so order doesn't affect it visually. */
+    /* research comes before the simulator in the HTML and on desktop; on phones
+       the simulator goes first. Keyboard and screen-reader order follow the
+       HTML, so they match the desktop layout. */
     #sim-research-wrapper {
       display: flex;
       flex-direction: column;
     }
-    #research    { order: 1; }
-    #cepheid-sim { order: 2; }
+    @media (max-width: 740px) {
+      #cepheid-sim { order: 1; }
+      #research    { order: 2; }
+    }
 
     @media (max-width: 740px) {
       /* ── sections ─────────────────────────────────────────────────────────── */
@@ -1323,6 +1324,7 @@
     }
     .trail-card-logo { flex-shrink: 0; opacity: 0.9; }
     .trail-card-count { margin-left: auto; }
+    .trail-card-label, .trail-card-count { white-space: nowrap; }
     .trail-card-label {
       font-family: 'JetBrains Mono', monospace;
       font-size: 11px;
@@ -1477,78 +1479,6 @@
       animation: first-word-hint 1.8s ease 0.3s 2;
     }
 
-/* epilepsy warning modal */
-.epilepsy-card {
-  max-width: 400px;
-  margin: 2rem;
-  background: rgba(7,9,26,0.95);
-  border: 1px solid rgba(196,162,88,0.3);
-  border-radius: var(--radius-soft, 6px);
-  padding: 2rem;
-  font-family: 'JetBrains Mono', monospace;
-}
-.epilepsy-heading {
-  font-size: 11px;
-  color: var(--gold);
-  margin-bottom: 1rem;
-}
-.epilepsy-actions {
-  display: flex;
-  gap: 1rem;
-}
-.epilepsy-body {
-  font-size: 13px;
-  color: rgba(226,221,212,0.85);
-  line-height: 1.7;
-  margin-bottom: 1.5rem;
-}
-#epilepsy-modal {
-  display: flex;
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  background: rgba(7,9,26,0.92);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.28s;
-}
-#epilepsy-modal.visible {
-  opacity: 1;
-  pointer-events: all;
-}
-#epilepsy-modal > div { pointer-events: none; }
-#epilepsy-modal.visible > div { pointer-events: auto; }
-.epilepsy-btn {
-  flex: 1;
-  padding: 0.6rem;
-  border-radius: var(--radius-soft, 6px);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-.epilepsy-btn--cancel {
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.15);
-  color: rgba(255,255,255,0.5);
-}
-.epilepsy-btn--cancel:hover {
-  border-color: rgba(255,255,255,0.28);
-  color: rgba(255,255,255,0.75);
-}
-.epilepsy-btn--confirm {
-  background: rgba(196,162,88,0.12);
-  border: 1px solid rgba(196,162,88,0.4);
-  color: var(--gold);
-}
-.epilepsy-btn--confirm:hover {
-  background: rgba(196,162,88,0.22);
-  border-color: rgba(196,162,88,0.65);
-}
 
 
 body:has(.nav-hamburger.open) #trail-card,
@@ -1564,6 +1494,31 @@ body:has(.nav-hamburger.open) #back-to-top {
     opacity: 0;
     pointer-events: none;
   }
+  /* phones: collapsed, the trail is just the favicon in the bottom-left corner,
+     opposite back-to-top; a tap opens the card from the same corner */
+  #trail-card {
+    left: 14px;
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+  }
+  #trail-card.trail-collapsed {
+    transform: none;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    overflow: hidden;
+    background: var(--panel);
+  }
+  #trail-card.trail-collapsed .trail-grip {
+    top: 0;
+    right: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    writing-mode: horizontal-tb;
+    font-size: 0;
+    gap: 0;
+  }
+  #trail-card.trail-collapsed .trail-grip img { width: 20px; height: 20px; }
 }
 
 

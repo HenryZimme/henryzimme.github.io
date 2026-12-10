@@ -22,7 +22,7 @@
   }());
 
   // ── config ──────────────────────────────────────────────────────────────────
-  var MODES         = new Set(['orbital', 'pulsation', 'realtime']);
+  var MODES         = new Set(['orbital', 'pulsation']);
   var COMPANION_RAD = 12.51;   // R_sun (Espinoza-Arancibia & Pilecki 2025)
   var FALLBACK_COL  = '#ffe066';
   var R_SUN_KM      = 695700;
@@ -1299,9 +1299,6 @@
 
   var ORBIT_DURATION_S  = (document.documentElement.classList.contains('film-mode')) ? 60.0 : 120.0;
   var PULS_DURATION_S   = 3.5;  // wall-clock seconds per simulated pulsation cycle
-  // realtime: pulsation runs ~4x faster than the true P_puls/P_orb ratio (1.41s would be exact)
-  // deliberately sped up so pulsation is visible alongside the orbit without slowing the orbit down
-  var REALTIME_PULS_S   = 0.35; // wall-clock seconds per pulsation cycle in realtime mode
 
   function animate(now) {
     if (!data || !data.physics_frames) { requestAnimationFrame(animate); return; }
@@ -1337,24 +1334,21 @@
     var dt_ms = Math.min(now - lastTime, 100);
     lastTime = now;
     // freeze time when paused or scrolled off-screen; otherwise scale by speed.
-    // realtime mode is force-locked to 1x: speeding the ~2.9 Hz flash would push it
-    // into the photosensitive-seizure danger band.
     if (paused || offscreen) dt_ms = 0;
-    else if (currentMode !== 'realtime') dt_ms *= speed;
+    else dt_ms *= speed;
 
     // advance orbital phase: 0→1 in ORBIT_DURATION_S wall seconds
     orbitPhase = (orbitPhase + (dt_ms / 1000) / ORBIT_DURATION_S) % 1;
 
-    // pulsation clock: only advance in pulsation and realtime modes.
+    // pulsation clock: only advance in pulsation mode.
     // in orbital mode, pulsation phase is derived from orbital time (physically correct).
     if (currentMode !== 'orbital') {
-      var puls_rate_s = (currentMode === 'realtime') ? REALTIME_PULS_S : PULS_DURATION_S;
-      pulsTime += (dt_ms / 1000) / puls_rate_s * P_PULS;
+      pulsTime += (dt_ms / 1000) / PULS_DURATION_S * P_PULS;
     }
 
     // pulsation phase 0-1:
     // orbital mode  → tied to orbital time: one P_PULS per 1/85.3 of the orbit
-    // pulsation/realtime → independent pulsTime clock
+    // pulsation    → independent pulsTime clock
     var puls_phi = (currentMode === 'orbital')
       ? ((orbitPhase * P_ORB_D % P_PULS) / P_PULS + 1) % 1
       : ((pulsTime % P_PULS) / P_PULS + 1) % 1;
@@ -1366,7 +1360,7 @@
       x1 = 0; y1 = 0; z1 = 0;
       x2 = 99999; y2 = 0; z2 = -1;
     } else {
-      // orbital / realtime: interpolated positions from skeleton or full data
+      // orbital: interpolated positions from skeleton or full data
       var orb = lerpFrame(p, orbitPhase * (p.x1.length - 1));
       x1 = orb.x1; y1 = orb.y1; z1 = orb.z1;
       x2 = orb.x2; y2 = orb.y2; z2 = orb.z2;
@@ -1671,7 +1665,7 @@
       ctx.restore();
     }
 
-    // ── scale bar: 0.1 AU (orbital/realtime only) ──────────────────────────────
+    // ── scale bar: 0.1 AU (orbital only) ──────────────────────────────
     // a_total = a1+a2 = (K1+K2)*P/(2π*sin i) = 0.516 AU; 1 AU = 215.032 R_sun
     // zoom maps R_sun → px, so 0.1 AU = 21.503 R_sun → 21.503*zoom px
     if (currentMode !== 'pulsation' && !isFilm) {
@@ -1756,15 +1750,13 @@
       if (hud.phaseLabel) hud.phaseLabel.innerHTML = '\u03C6<sub>puls</sub> Pulsation phase';
       if (hud.phase) hud.phase.innerText = puls_phi.toFixed(3);
     } else {
-      var orbLabel = currentMode === 'realtime'
-        ? '\u03C6<sub>orb</sub> Orbital phase \u00B7 puls \u00D785'
-        : '\u03C6<sub>orb</sub> Orbital phase';
+      var orbLabel = '\u03C6<sub>orb</sub> Orbital phase';
       if (hud.phaseLabel) hud.phaseLabel.innerHTML = orbLabel;
       if (hud.phase) hud.phase.innerText = orbitPhase.toFixed(3);
     }
 
-    // ── guided captions: in film mode show in all modes; otherwise orbital/realtime only ──
-    if (isFilm || currentMode === 'orbital' || currentMode === 'realtime') {
+    // ── guided captions: in film mode show in all modes; otherwise orbital only ──
+    if (isFilm || currentMode === 'orbital') {
       if (captionStartTime === null) captionStartTime = now;
       var elapsed = now - captionStartTime;
       var starArea = getStarArea();
@@ -1984,7 +1976,7 @@
       btn.style.boxShadow = 'inset 0 0 0 1px rgba(196,162,88,0.45)';
       btn.setAttribute('aria-pressed', 'true');
     }
-    syncPlaybackUI(); // no speed button is active in realtime
+    syncPlaybackUI();
     if (!loopRunning) requestAnimationFrame(animate); // reflect new mode on a paused frame
   };
 
@@ -1996,11 +1988,10 @@
       pb.textContent = paused ? '\u25B6 Play' : '\u23F8 Pause';
       pb.setAttribute('aria-pressed', paused ? 'false' : 'true');
     }
-    var realtime = (currentMode === 'realtime');
     [['btn-speed-half', 0.5], ['btn-speed-1', 1], ['btn-speed-2', 2]].forEach(function(pair) {
       var el = document.getElementById(pair[0]);
       if (!el) return;
-      var active = !realtime && speed === pair[1];
+      var active = speed === pair[1];
       el.style.background = active ? 'rgba(196,162,88,0.18)' : 'transparent';
       el.style.color = active ? '#c4a258' : 'rgba(255,255,255,0.52)';
       el.style.boxShadow = active ? 'inset 0 0 0 1px rgba(196,162,88,0.45)' : 'none';
@@ -2027,7 +2018,6 @@
   }
 
   window.cepSetSpeed = function(v) {
-    if (currentMode === 'realtime') window.setMode('orbital'); // a speed choice leaves realtime; its flash rate is never sped up
     speed = v;
     syncPlaybackUI();
   };
@@ -2047,8 +2037,6 @@
       var el = document.getElementById(id);
       if (el) el.addEventListener('click', function () { window.cepSetSpeed(speedBtns[id]); });
     });
-    // btn-realtime deliberately NOT bound here: it opens the photosensitivity
-    // warning modal, which the page scripts own (main.js / cep1347 inline).
   })();
 
   // ── resize ─────────────────────────────────────────────────────────────────

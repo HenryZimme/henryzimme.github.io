@@ -111,7 +111,6 @@
     html.film-mode #back-to-top { display: none !important; }
     html.film-mode #sim-info   { display: none !important; }
     html.film-mode #sim-dock   { display: none !important; }
-    html.film-mode #epilepsy-modal { display: none !important; }
     html.film-mode #cepheid-sim {
       height: 100vh; width: 100vw; margin: 0;
       position: fixed; top: 0; left: 0;
@@ -149,7 +148,7 @@
 
     /* ── print: hide sim chrome (subpages.css handles the rest) ── */
     @media print {
-      #cepheid-sim, #epilepsy-modal, .modal-overlay,
+      #cepheid-sim, .modal-overlay,
       #film-watermark, #film-diag { display: none !important; }
     }
   </style>
@@ -197,18 +196,6 @@
   <div id="film-watermark">henryzimmerman.net &nbsp;&middot;&nbsp; OGLE-LMC-CEP-1347 &nbsp;&middot;&nbsp; 2026</div>
   <div id="film-diag" aria-hidden="true"></div>
 
-  <!-- epilepsy modal -->
-  <div id="epilepsy-modal" style="display:none;position:fixed;inset:0;z-index:1000;background:rgba(7,9,26,0.92);backdrop-filter:blur(8px);align-items:center;justify-content:center;">
-    <div class="epilepsy-card">
-      <div id="epilepsy-heading" class="epilepsy-heading">&#9888; Photosensitivity Warning</div>
-      <p class="epilepsy-body">Real-time mode shows the Cepheid pulsating with the true physical ratio between the 1O pulsation frequency and the orbital frequency. This produces rapid brightness changes at about 3 cycles per second that may affect people with photosensitive epilepsy or migraines. Do not enable if you have a history of photosensitive conditions.</p>
-      <div class="epilepsy-actions">
-        <button id="epilepsy-cancel" class="epilepsy-btn epilepsy-btn--cancel">Cancel</button>
-        <button id="epilepsy-confirm" class="epilepsy-btn epilepsy-btn--confirm">I understand, continue</button>
-      </div>
-    </div>
-  </div>
-
   <main id="main">
 
   <section id="cepheid-sim" aria-label="Interactive simulation of OGLE-LMC-CEP-1347">
@@ -218,7 +205,7 @@
     <h2 class="sim-title">OGLE-LMC-CEP-1347</h2>
     <div class="sim-rule"></div>
     <p class="sim-body">
-      The binary Cepheid I spent the past few months studying. This is built from real Fourier fits to six years of OGLE photometry; the same light curve I used to search for non-radial modes. Use the mode buttons below to isolate the orbital motion, the pulsation cycle, or see both running simultaneously at their true physical frequency ratio.
+      The binary Cepheid I spent the past few months studying. This is built from real Fourier fits to six years of OGLE photometry; the same light curve I used to search for non-radial modes. Orbital mode runs the 58.85-day orbit in two minutes, with the Cepheid pulsing at its true rate, about 85 times per orbit. Pulsation mode slows a single 16.6-hour pulsation down to 3.5 seconds.
     </p>
   </div>
 
@@ -257,7 +244,6 @@
       <button class="btn-mode" id="btn-speed-half" aria-pressed="false">0.5&times;</button>
       <button class="btn-mode" id="btn-speed-1" aria-pressed="true">1&times;</button>
       <button class="btn-mode" id="btn-speed-2" aria-pressed="false">2&times;</button>
-      <button id="btn-realtime" class="btn-mode" title="Physically accurate pulsation rate &#215;85">REAL-TIME &#9888;</button>
     </div>
   </div>
   <p class="sim-params">K&#8321; = 28.5 km/s &middot; K&#8322; = 51.6 km/s &middot; P<sub>orb</sub> = 58.85 d &middot; Pulsation P<sub>puls</sub> = 0.690 d | Orbital and physical parameters from <a href="https://doi.org/10.3847/2041-8213/adb96b" target="_blank" rel="noopener" class="sim-cite">Espinoza-Arancibia &amp; Pilecki (2025)</a> and <a href="https://doi.org/10.3847/2041-8213/ac9fcc" target="_blank" rel="noopener" class="sim-cite">Pilecki et al. (2022)</a>.</p>
@@ -313,15 +299,11 @@
     <div class="mode-guide">
       <div class="mode-item">
         <div class="mode-label">Orbital</div>
-        <div class="mode-desc">The two stars orbit their common barycenter over the 58.85-day period. The radial velocity curves below are plotted in real time, with 9 Pilecki+ 2022 spectroscopic measurements overplotted. The Cepheid's velocity includes both orbital and pulsation contributions; the model curves show the orbital component only.</div>
+        <div class="mode-desc">The two stars orbit their common barycenter over the 58.85-day period, and the Cepheid pulses at its true rate as it goes, about 85 times per orbit. The radial velocity curves below are plotted in real time, with 9 Pilecki+ 2022 spectroscopic measurements overplotted. The Cepheid's velocity includes both orbital and pulsation contributions; the model curves show the orbital component only.</div>
       </div>
       <div class="mode-item">
         <div class="mode-label">Pulsation</div>
         <div class="mode-desc">Isolates the Cepheid's radial pulsation over one 16.6-hour cycle. The OGLE-IV V-band light curve (187 epochs, phase-folded) is shown alongside a Fourier model fit. Below it, a Baade-Wesselink radius curve is computed by analytically integrating the pulsation radial velocity, using the same technique used to measure Cepheid angular diameters via interferometry.</div>
-      </div>
-      <div class="mode-item">
-        <div class="mode-label">Real-Time &#9888;</div>
-        <div class="mode-desc">Both motions simultaneously, at their true physical frequency ratio: 85.3 pulsation cycles per orbit. The Cepheid completes roughly 85 pulsations for every time the two stars orbit each other. Rapid brightness changes are produced; see the photosensitivity warning above.</div>
       </div>
     </div>
 
@@ -375,7 +357,7 @@
       // load engine immediately (no IntersectionObserver needed; canvas is visible from frame 1)
       window.addEventListener('DOMContentLoaded', function() {
         let s = document.createElement('script');
-        s.src = '/js/cepheid-engine.js';
+        s.src = '/js/cepheid-engine.js?v=78';
         s.dataset.bootJson = '/data/master_data_boot.json';
         s.dataset.fullJson = '/data/master_data.json';
         document.body.appendChild(s);
@@ -405,32 +387,8 @@
     })();
   </script>
 
-  <!-- back to top + epilepsy modal wiring: delegated to writing-nav.js (btt)
-       and this small script (modal) instead of inline onclick handlers -->
+  <!-- back to top: delegated to writing-nav.js -->
   <script src="/js/writing-nav.js" defer></script>
-  <script>
-    (function () {
-      var modal = document.getElementById('epilepsy-modal');
-      var openBtn = document.getElementById('btn-realtime');
-      var cancelBtn = document.getElementById('epilepsy-cancel');
-      var confirmBtn = document.getElementById('epilepsy-confirm');
-      if (!modal || !openBtn) return;
-
-      openBtn.addEventListener('click', function () {
-        modal.style.display = 'flex';
-        if (cancelBtn) cancelBtn.focus();
-      });
-      if (cancelBtn) cancelBtn.addEventListener('click', function () {
-        modal.style.display = 'none';
-        openBtn.focus();
-      });
-      if (confirmBtn) confirmBtn.addEventListener('click', function () {
-        modal.style.display = 'none';
-        if (typeof window.setMode === 'function') window.setMode('realtime');
-        openBtn.focus();
-      });
-    })();
-  </script>
 
   <!-- lazy-load sim engine when canvas enters viewport (matches index.html pattern) -->
   <script>
@@ -439,7 +397,7 @@
       obs.disconnect();
       if (document.documentElement.classList.contains('film-mode')) return; // film-mode loads engine separately
       let s = document.createElement('script');
-      s.src = '/js/cepheid-engine.js';
+      s.src = '/js/cepheid-engine.js?v=78';
       s.dataset.bootJson = '/data/master_data_boot.json';
       s.dataset.fullJson = '/data/master_data.json';
       document.body.appendChild(s);

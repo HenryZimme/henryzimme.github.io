@@ -479,7 +479,7 @@ html.has-section-nav { scroll-behavior: smooth; }
     --blue:         #1a4a8a;
   }
 
-  nav, #back-to-top, #epilepsy-modal,
+  nav, #back-to-top,
   #object-modal, footer a[href]:not([href=""]) { display: none !important; }
 
   body { font-size: 12pt; line-height: 1.6; }
@@ -565,55 +565,3 @@ html.has-section-nav { scroll-behavior: smooth; }
   .article-body.article-body--research figure { padding: 10px; }
 }
 
-/* epilepsy warning modal (synced with deferred.css) */
-.epilepsy-card {
-  max-width: 400px;
-  margin: 2rem;
-  background: rgba(7,9,26,0.95);
-  border: 1px solid rgba(196,162,88,0.3);
-  border-radius: var(--radius-soft, 6px);
-  padding: 2rem;
-  font-family: 'JetBrains Mono', monospace;
-}
-.epilepsy-heading {
-  font-size: 11px;
-  color: var(--gold);
-  margin-bottom: 1rem;
-}
-.epilepsy-body {
-  font-size: 13px;
-  color: rgba(226,221,212,0.85);
-  line-height: 1.7;
-  margin-bottom: 1.5rem;
-}
-.epilepsy-actions {
-  display: flex;
-  gap: 1rem;
-}
-.epilepsy-btn {
-  flex: 1;
-  padding: 0.6rem;
-  border-radius: var(--radius-soft, 6px);
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-.epilepsy-btn--cancel {
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.15);
-  color: rgba(255,255,255,0.5);
-}
-.epilepsy-btn--cancel:hover {
-  border-color: rgba(255,255,255,0.28);
-  color: rgba(255,255,255,0.75);
-}
-.epilepsy-btn--confirm {
-  background: rgba(196,162,88,0.12);
-  border: 1px solid rgba(196,162,88,0.4);
-  color: var(--gold);
-}
-.epilepsy-btn--confirm:hover {
-  background: rgba(196,162,88,0.22);
-  border-color: rgba(196,162,88,0.65);
-}

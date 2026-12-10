@@ -114,22 +114,12 @@ const featured_objects = [
     has_sim: true, // interactive simulation is the astcadence.html demo itself
     type: "Main-Belt Asteroid  |  Demonstration target",
     writeup: "5745, provisional designation 1991 AN, is the example asteroid on my cadence-design project page. It rotates in 4.087 hours and its light curve is dominated by the second harmonic (A\u2082/A\u2081 = 13.3), so 8 evenly spaced exposures over one night reflect the harmonic onto a 2.59-hour period alias. Its held-out alias rate at N = 8 drops from 0.960 under uniform spacing to 0.068 under the designed cadence. The marker above is 2-body propagated from its JPL SBDB orbital elements to today's date."
-  },
-  {
-    name: "HD 344787 | v = 9.32",
-    ra_deg: 295.872,
-    dec_deg: 23.178,
-    fov_deg: 0.5,
-    simbad_id: "HD344787",
-    pipeline: true,
-    type: "Active Investigation  |  Northern Sky",
-    writeup: "At the 247th AAS meeting, I watched Dupree et al. present evidence that Betelgeuse has a hidden companion star, detected not by seeing it directly but by watching it stir up the giant star's atmosphere as it orbits (<a href=\"https://ui.adsabs.harvard.edu/abs/2026ApJ...998...50D/abstract\" target=\"_blank\" rel=\"noopener\" style=\"color:#d4693a\">ApJ 998, 50</a>). That talk left me with a question: if you can find a hidden companion in Betelgeuse that way, what about a quiet star like HD 344787, a low-amplitude Cepheid that looks a lot like the binary Polaris (<a href=\"https://doi.org/10.1051/0004-6361/202040123\" target=\"_blank\" rel=\"noopener\" style=\"color:#d4693a\">Ripepi et al. 2021</a>)? Is it alone, or is something else there, waiting to be found?"
   }
 ];
 
 // single source of truth for featured object colors, indexed parallel to featured_objects.
 // used in build_featured_only / build_stars_staged (canvas markers), draw_canvas_legend, and legend_items.
-const FEATURED_COLORS = ['#c4a258', '#8ab8ff', '#5ecfbf', '#b07ecf', '#d4693a', '#e8c97a'];
+const FEATURED_COLORS = ['#c4a258', '#8ab8ff', '#5ecfbf', '#b07ecf', '#d4693a'];
 
 // rendering state
 let star_data = [];
@@ -614,13 +604,12 @@ function draw_named_star(s) {
 }
 
 function draw_featured_star(s) {
-  const is_pipeline = s.obj_data && s.obj_data.pipeline;
   const pulse = Math.max(0, Math.min(1, (star_twinkle(s) - 0.56) / 0.44));
   const glow_r = 16 + pulse * 5;
   const c = s.color;
-  const glow_alpha = is_pipeline ? 0.22 : 0.45;
-  const ring_base  = is_pipeline ? 0.12 : 0.28;
-  const ring_pulse = is_pipeline ? 0.22 : 0.45;
+  const glow_alpha = 0.45;
+  const ring_base  = 0.28;
+  const ring_pulse = 0.45;
 
   // radial glow, use hex_to_rgba only for the variable alpha (pulse-dependent)
   const grd = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, glow_r);
@@ -1159,6 +1148,13 @@ function open_modal(obj) {
           const toggle = card_el.querySelector('.card-toggle');
           if (toggle) toggle.click();
         }
+        // the legend pill that opened the modal hides once the page scrolls, so
+        // focus moves to the card's title instead of back to the pill
+        const title = card_el.querySelector('.card-title');
+        if (title) {
+          title.tabIndex = -1;
+          title.focus({ preventScroll: true });
+        }
       }
     };
   } else {
@@ -1620,8 +1616,6 @@ function pick_hint_target() {
   const label_h = is_mobile ? 40  : 36;
   const offset  = is_mobile ? 100 : 92;
   const safe = featured_stars.filter(s => {
-    // exclude HD 344787 from hint callout
-    if (s.name && s.name.startsWith('HD 344787')) return false;
     // vertical: clear nav (90px top) and bottom edge (20px)
     if (s.y < 90 || s.y > cssH - 20) return false;
     // compute label x based on which side has room
@@ -1640,8 +1634,7 @@ function pick_hint_target() {
     if (!is_mobile && label_right_edge > cssW - 220 && label_bot > cssH * 0.62) return false;
     return true;
   });
-  const eligible = featured_stars.filter(s => !(s.name && s.name.startsWith('HD 344787')));
-  const pool = safe.length ? safe : (eligible.length ? eligible : featured_stars);
+  const pool = safe.length ? safe : featured_stars;
   hint_target = pool[Math.floor(Math.random() * pool.length)];
 }
 
@@ -1687,11 +1680,14 @@ const CONTACT_EMAIL = ['henr', 'y', '@henryzimmerman.net'].join(''); // 3mAiI 0b
 })();
 
 // research card expand/collapse
+// a collapsed card's links and math stay out of the Tab order until it opens
+document.querySelectorAll('.research-card:not(.card-open) .card-expand').forEach(function(el) { el.inert = true; });
 document.querySelectorAll('.card-toggle').forEach(function(btn) {
   btn.addEventListener('click', function() {
     const card = btn.closest('.research-card');
     const expand = card.querySelector('.card-expand');
     const open = card.classList.toggle('card-open');
+    expand.inert = !open;
     expand.style.maxHeight = open ? expand.scrollHeight + 'px' : '0';
     btn.textContent = open ? 'Read less' : 'Read more';
     btn.setAttribute('aria-expanded', open ? 'true' : 'false');
@@ -1715,16 +1711,20 @@ if (card_ids.includes(hash_target)) {
   }
 }
 
-// -- epilepsy modal --
 // -- writing more toggle --
 const writing_more_btn = document.getElementById('writing-more-btn');
 const writing_overflow = document.getElementById('writing-overflow');
 if (writing_more_btn && writing_overflow) {
+  // label counts the hidden pieces, so adding or removing one can't leave it stale
+  const more_label = writing_overflow.querySelectorAll('.writing-item').length + ' more pieces ↓';
+  writing_more_btn.textContent = more_label;
+  writing_overflow.inert = true; // hidden pieces stay out of the Tab order until shown
   writing_more_btn.addEventListener('click', () => {
     const open = writing_overflow.classList.contains('open');
+    writing_overflow.inert = open;
     if (open) {
       writing_overflow.classList.remove('open');
-      writing_more_btn.textContent = '4 more pieces ↓';
+      writing_more_btn.textContent = more_label;
       writing_more_btn.setAttribute('aria-expanded', 'false');
     } else {
       writing_overflow.classList.add('open');
@@ -1767,27 +1767,6 @@ if (footnote_toggle && footnote_body) {
   });
 }
 
-const epilepsy_modal = document.getElementById('epilepsy-modal');
-document.getElementById('btn-realtime').addEventListener('click', () => {
-  epilepsy_modal.classList.add('visible');
-  requestAnimationFrame(() => {
-    const cancel_btn = document.getElementById('epilepsy-cancel');
-    if (cancel_btn) cancel_btn.focus();
-  });
-});
-document.getElementById('epilepsy-cancel').addEventListener('click', () => {
-  epilepsy_modal.classList.remove('visible');
-  // restore focus to the realtime button that triggered this modal
-  const realtime_btn = document.getElementById('btn-realtime');
-  if (realtime_btn) realtime_btn.focus();
-});
-document.getElementById('epilepsy-confirm').addEventListener('click', () => {
-  epilepsy_modal.classList.remove('visible');
-  window.setMode('realtime');
-  // focus stays on the canvas area after confirming realtime mode
-  const realtime_btn = document.getElementById('btn-realtime');
-  if (realtime_btn) realtime_btn.focus();
-});
 
 // ---
 // profile image: <picture> with srcset handles source selection at parse time.
@@ -1817,6 +1796,14 @@ document.getElementById('epilepsy-confirm').addEventListener('click', () => {
 // ---
 (function () {
   const LS_FOUND = 'trailFound';
+  // phones: the trail stays a favicon in the corner; it opens only when tapped
+  // (or once, when the last word is found) so it never covers the text being read
+  function isPhone() { return window.matchMedia('(max-width: 740px)').matches; }
+  function flash() {
+    card.classList.remove('trail-flash');
+    void card.offsetWidth; // restart the animation
+    card.classList.add('trail-flash');
+  }
 
   // derive word list from DOM, single source of truth
   const WORDS = Array.from(document.querySelectorAll('.trail-word'))
@@ -1854,7 +1841,10 @@ document.getElementById('epilepsy-confirm').addEventListener('click', () => {
   }
 
   function render() {
-    if (active) { card.classList.remove('trail-collapsed'); scheduleCollapse(); }
+    if (active) {
+      if (!isPhone() || found.length === TOTAL) { card.classList.remove('trail-collapsed'); scheduleCollapse(); }
+      else if (card.classList.contains('trail-collapsed')) flash();
+    }
     nEl.textContent = found.length;
 
     // dots: fill left-to-right by count
@@ -1885,7 +1875,7 @@ document.getElementById('epilepsy-confirm').addEventListener('click', () => {
 
     if (found.length === TOTAL) {
       completeEl.classList.add('trail-complete-show');
-      card.classList.add('trail-flash');
+      flash();
       const msgEl = document.getElementById('trail-connect-msg');
       const emailEl = document.getElementById('trail-connect-email');
       if (msgEl && !msgEl.textContent) {
@@ -1909,7 +1899,7 @@ document.getElementById('epilepsy-confirm').addEventListener('click', () => {
   function onWordClick(e) {
     e.preventDefault();
     e.stopPropagation(); // don't let the click reach parent handlers (e.g. writing-row navigation)
-    if (!active) showCard();
+    if (!active) showCard(!isPhone());
     // visitor has engaged with the trail at least once: from now on the
     // collapsed grip may persist on mobile (see deferred.css tier 0.2)
     card.dataset.engaged = '1';
@@ -1928,7 +1918,13 @@ document.getElementById('epilepsy-confirm').addEventListener('click', () => {
 
   function activateListeners() {
     document.querySelectorAll('.trail-word').forEach(function (span) {
+      // reachable and operable by keyboard, announced as a button
+      span.tabIndex = 0;
+      span.setAttribute('role', 'button');
       span.addEventListener('click', onWordClick);
+      span.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') onWordClick(e);
+      });
     });
   }
 
@@ -1956,12 +1952,12 @@ document.getElementById('epilepsy-confirm').addEventListener('click', () => {
     }, 260);
   }, { passive: true });
 
-  function showCard() {
+  function showCard(expand) {
     active = true;
     document.body.classList.add('trail-active');
     card.classList.add('trail-card-visible');
-    card.classList.remove('trail-collapsed');
-    scheduleCollapse();
+    if (expand) { card.classList.remove('trail-collapsed'); scheduleCollapse(); }
+    else card.classList.add('trail-collapsed');
     markSpans();
     var firstUnfound = document.querySelector('.trail-word:not(.found)');
     if (firstUnfound) {
@@ -1997,7 +1993,7 @@ document.getElementById('epilepsy-confirm').addEventListener('click', () => {
   card.addEventListener('click', function () {
     if (card.classList.contains('trail-collapsed')) {
       card.classList.remove('trail-collapsed');
-      if (!active) showCard(); else scheduleCollapse();
+      if (!active) showCard(true); else scheduleCollapse();
     }
   });
 
