@@ -23,71 +23,12 @@
   <link rel="icon" href="https://www.henryzimmerman.net/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/eb-garamond-latin-400-normal.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/eb-garamond-latin-400-italic.woff2">
-  <link rel="stylesheet" href="/css/fonts.css">
-  <link rel="stylesheet" href="/css/subpages.css">
+  <link rel="stylesheet" href="/css/fonts.css?v=81">
+  <link rel="stylesheet" href="/css/subpages.css?v=81">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <link rel="manifest" href="/site.webmanifest">
   <meta name="theme-color" content="#07091a">
-  <style>
-/* results summary cards */
-    .results-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 14px;
-      margin: 2em 0;
-    }
-    .result-card {
-      border: 1px solid var(--panel-border);
-      padding: 18px 16px;
-      background: rgba(255,255,255,0.02);
-    }
-    .result-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
-      color: var(--gold);
-      margin-bottom: 8px;
-    }
-    .result-value {
-      font-family: 'EB Garamond', serif;
-      font-size: 20px;
-      color: var(--text);
-      line-height: 1.3;
-    }
-    .result-unit {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      color: var(--text-dim);
-      margin-top: 4px;
-    }
-    /* pdf embed */
-    .pdf-breakout {
-      width: 100vw;
-      max-width: 1100px;
-      position: relative;
-      left: 50%;
-      transform: translateX(-50%);
-      margin: 2.5em 0 1em;
-      padding: 0 28px;
-    }
-    .pdf-frame {
-      width: 100%;
-      height: 85vh;
-      min-height: 600px;
-      border: 1px solid var(--panel-border);
-      background: #fff;
-      display: block;
-    }
-
-    .footer-wrap {
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 0 28px 100px;
-    }
-    @media (max-width: 740px) {.pdf-breakout { padding: 0 18px; }
-      .pdf-frame { height: 70vh; min-height: 400px; }
-      .results-grid { grid-template-columns: 1fr 1fr; }
-      .footer-wrap { padding: 0 18px 72px; }}
-  </style>
+  <link rel="stylesheet" href="/css/ccd_calibration.css?v=81">
   <script type="application/ld+json">
 {
     "@context": "https://schema.org",
@@ -121,7 +62,7 @@
   <a href="/#research" class="nav-back">← Back to Research</a>
 </nav>
 
-<main id="main">
+<main id="main" tabindex="-1">
   <article class="article-wrap article-wrap--wide">
   <header>
     <div class="article-meta">Observational Astronomy &middot; January 2026</div>
@@ -167,6 +108,6 @@
 
 <button id="back-to-top" aria-label="Back to top">↑</button>
 
-  <script src="/js/writing-nav.js" defer></script>
+  <script src="/js/writing-nav.js?v=81" defer></script>
 </body>
 </html>

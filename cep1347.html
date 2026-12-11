@@ -24,134 +24,10 @@
   <link rel="icon" href="https://www.henryzimmerman.net/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/eb-garamond-latin-400-normal.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/eb-garamond-latin-400-italic.woff2">
-  <link rel="stylesheet" href="/css/fonts.css">
-  <link rel="stylesheet" href="/css/subpages.css">
-  <link rel="stylesheet" href="/css/sim.css">
-  <style>
-    html { scroll-behavior: smooth; }
-
-    #cepheid-sim { margin-top: 72px; }
-
-
-    /* ── explanation section ── */
-    #explanation {
-      max-width: 800px;
-      margin: 120px auto 100px;
-      padding: 0 28px;
-    }
-
-    .appendix-label {
-      font-family: 'JetBrains Mono', monospace; font-size: 12px;
-      color: var(--gold);
-      margin-bottom: 20px; display: block;
-    }
-
-    .article-title {
-      font-family: 'EB Garamond', serif; font-size: clamp(36px, 5vw, 48px);
-      font-weight: 400; line-height: 1.1; margin-bottom: 30px;
-    }
-
-    .article-content p { font-family: 'EB Garamond', serif; font-size: 17px; color: var(--text-dim); margin-bottom: 24px; line-height: 1.72; }
-
-    .bibliography h2 {
-      font-family: 'EB Garamond', serif; font-size: 26px; font-weight: 400;
-      color: var(--text); margin: 0 0 24px;
-      border-bottom: 1px solid var(--panel-border); padding-bottom: 12px;
-    }
-
-    .bibliography p {
-      max-width: none;
-    }
-
-    .article-content h2 {
-      font-family: 'EB Garamond', serif; font-size: 26px; font-weight: 400;
-      color: var(--text); margin: 60px 0 24px;
-      border-bottom: 1px solid var(--panel-border); padding-bottom: 12px;
-    }
-
-    /* parameter table */
-
-    /* section headings (outside .article-content) */
-    #explanation h2 {
-      font-family: 'EB Garamond', serif; font-size: 26px; font-weight: 400;
-      color: var(--text); margin: 60px 0 24px;
-      border-bottom: 1px solid var(--panel-border); padding-bottom: 12px;
-    }
-
-    /* mode guide */
-    .mode-item {
-      display: flex;
-      gap: 20px;
-      padding: 16px 0;
-      border-bottom: 1px solid rgba(196,162,88,0.08);
-    }
-    .mode-item:first-child { border-top: 1px solid rgba(196,162,88,0.08); }
-    .mode-label {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
-      color: var(--gold);
-      width: 90px;
-      flex-shrink: 0;
-      padding-top: 3px;
-    }
-    .mode-desc {
-      font-family: 'EB Garamond', serif;
-      font-size: 17px;
-      color: var(--text-dim);
-      line-height: 1.72;
-      margin-bottom: 24px;
-    }
-
-    /* ── film mode ── */
-    html.film-mode body        { overflow: hidden; cursor: none; }
-    html.film-mode *           { cursor: none !important; }
-    html.film-mode nav         { display: none !important; }
-    html.film-mode #hud-table  { top: 20px; }
-    html.film-mode #explanation { display: none !important; }
-    html.film-mode #back-to-top { display: none !important; }
-    html.film-mode #sim-info   { display: none !important; }
-    html.film-mode #sim-dock   { display: none !important; }
-    html.film-mode #cepheid-sim {
-      height: 100vh; width: 100vw; margin: 0;
-      position: fixed; top: 0; left: 0;
-    }
-    html.film-mode #hud-plot-container { height: 40vh; bottom: 0; left: 0; transform: none; width: 100%; max-width: none; background: none; border: none; }
-    html.film-mode #sim-preview { display: none !important; }
-
-    #film-watermark {
-      display: none; position: fixed;
-      bottom: 12px; right: 18px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
-      color: rgba(255,255,255,0.18);
-      z-index: 50; pointer-events: none; user-select: none;
-    }
-    html.film-mode #film-watermark { display: block; }
-
-    #film-diag {
-      display: none; position: fixed;
-      top: 14px; right: 18px;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 9px;
-      color: rgba(196,162,88,0.40);
-      z-index: 300; pointer-events: none;
-    }
-    html.film-mode #film-diag { display: none; }
-
-    /* ── mobile (page-specific only; subpages.css handles nav/footer/resp) ── */
-    @media (max-width: 740px) {
-      #explanation { padding: 0 24px; margin-top: 100px; }
-      .mode-desc { font-size: 16px; line-height: 1.75; }
-      #explanation h2 { font-size: 22px; margin: 40px 0 20px; }
-      .article-content h2 { font-size: 22px; margin: 40px 0 20px; }
-    }
-
-    /* ── print: hide sim chrome (subpages.css handles the rest) ── */
-    @media print {
-      #cepheid-sim, .modal-overlay,
-      #film-watermark, #film-diag { display: none !important; }
-    }
-  </style>
+  <link rel="stylesheet" href="/css/fonts.css?v=81">
+  <link rel="stylesheet" href="/css/subpages.css?v=81">
+  <link rel="stylesheet" href="/css/sim.css?v=81">
+  <link rel="stylesheet" href="/css/cep1347.css?v=81">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <script type="application/ld+json">
@@ -196,7 +72,7 @@
   <div id="film-watermark">henryzimmerman.net &nbsp;&middot;&nbsp; OGLE-LMC-CEP-1347 &nbsp;&middot;&nbsp; 2026</div>
   <div id="film-diag" aria-hidden="true"></div>
 
-  <main id="main">
+  <main id="main" tabindex="-1">
 
   <section id="cepheid-sim" aria-label="Interactive simulation of OGLE-LMC-CEP-1347">
 
@@ -333,62 +209,10 @@
   <button id="back-to-top" aria-label="Back to top">↑</button>
 
   <!-- film mode: activated by ?film query param -->
-  <script>
-    (function() {
-      if (window.location.search.indexOf('film') === -1) return;
-
-      // apply film-mode class immediately to suppress layout flash
-      document.documentElement.classList.add('film-mode');
-
-      // lock setMode to orbital only
-      let _setMode_orig = window.setMode;
-      Object.defineProperty(window, 'setMode', {
-        set: function(fn) {
-          _setMode_orig = fn;
-          // wrap: ignore any mode other than orbital
-          window._setMode_locked = function(m) { fn('orbital'); };
-        },
-        get: function() {
-          return window._setMode_locked || function() {};
-        },
-        configurable: true
-      });
-
-      // load engine immediately (no IntersectionObserver needed; canvas is visible from frame 1)
-      window.addEventListener('DOMContentLoaded', function() {
-        let s = document.createElement('script');
-        s.src = '/js/cepheid-engine.js?v=79';
-        s.dataset.bootJson = '/data/master_data_boot.json';
-        s.dataset.fullJson = '/data/master_data.json';
-        document.body.appendChild(s);
-
-        // update diag bar: shown only when ?diag is explicitly in the URL
-        let diag   = document.getElementById('film-diag');
-        let showDiag = window.location.search.indexOf('diag') !== -1;
-        let clean  = window.location.search.indexOf('clean')  !== -1;
-        if (showDiag && !clean && diag) diag.style.display = 'block';
-        if (clean) {
-          let wm = document.getElementById('film-watermark');
-          if (wm) wm.style.display = 'none';
-        }
-        function updateDiag() {
-          let c = document.getElementById('simCanvas');
-          if (!c || !diag || !showDiag || clean) return;
-          let dpr = window.devicePixelRatio || 1;
-          let w = Math.round(c.width / dpr);
-          let h = Math.round(c.height / dpr);
-          let onTarget = (Math.round(c.width) === 1920 && Math.round(c.height) === 1080);
-          diag.textContent = w + '\u00d7' + h + ' \u00b7 DPR ' + dpr.toFixed(1) + ' \u00b7 ORBITAL \u00b7 ' + (onTarget ? '\u2713 1920\u00d71080' : '1920\u00d71080 target');
-          diag.style.color = onTarget ? 'rgba(134,239,172,0.55)' : 'rgba(196,162,88,0.40)';
-        }
-        setInterval(updateDiag, 500);
-        updateDiag();
-      });
-    })();
-  </script>
+  <script src="/js/cep1347.js?v=81"></script>
 
   <!-- back to top: delegated to writing-nav.js -->
-  <script src="/js/writing-nav.js" defer></script>
+  <script src="/js/writing-nav.js?v=81" defer></script>
 
   <!-- lazy-load sim engine when canvas enters viewport (matches index.html pattern) -->
   <script>
@@ -397,7 +221,7 @@
       obs.disconnect();
       if (document.documentElement.classList.contains('film-mode')) return; // film-mode loads engine separately
       let s = document.createElement('script');
-      s.src = '/js/cepheid-engine.js?v=79';
+      s.src = '/js/cepheid-engine.js?v=81';
       s.dataset.bootJson = '/data/master_data_boot.json';
       s.dataset.fullJson = '/data/master_data.json';
       document.body.appendChild(s);

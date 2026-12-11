@@ -1,10 +1,5 @@
-/* deferred.css — homepage deferred styles.
-   KEEP IN SYNC
-   a byte-identical copy of this file is inlined in index.html as
-   <style id="deferred-fallback" disabled> (the async-CSS onerror fallback).
-   ANY edit here MUST be mirrored into that block
-   also can  regenerate it by copying
-   this file's content between the <style id="deferred-fallback" disabled> tags. */
+/* deferred.css: homepage styles that are not needed for first paint (critical CSS is inlined in index.html).
+   Loaded async; on a load error index.html retries once with a cache-busted URL. */
 
 /* tooltip */
     #star-tooltip {
@@ -1051,14 +1046,17 @@
       margin-top: 10px;
       margin-left: 12px;
       font-family: 'JetBrains Mono', monospace;
-      font-size: 11px;
+      font-size: 13px;
       letter-spacing: 0.04em;
       color: var(--gold);
       text-decoration: none;
-      opacity: 0.82;
+      border-bottom: 1px solid var(--gold-dim);
+      padding-bottom: 2px;
+      opacity: 0.92;
       transition: opacity 0.15s;
     }
     .modal-card-link:hover { opacity: 1; }
+    #about:focus { outline: none; }
 
 
 /* card call-to-action base layout */
@@ -1217,8 +1215,9 @@
       /* ── modal ────────────────────────────────────────────────────────────── */
       /* on a 375px screen 48px side padding → only ~240px of content width;
          drop to 24px/20px so text has room to breathe */
+      /* top padding clears the 44px close button (top: 8px) so the type line never runs under it */
       .modal-inner {
-        padding: 40px 24px 28px;
+        padding: 54px 24px 28px;
         width: calc(100% - 32px);
       }
       /* enlarge close button touch target on mobile */

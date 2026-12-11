@@ -9,7 +9,7 @@
 // Page scripts and stylesheets carry ?v=<the same number> in their HTML: on the first visit after a
 // deploy the old worker still answers, and an unversioned URL would pair the new page with last
 // deploy's cached script (tests/asset-versions.test.mjs keeps the two in step).
-const CACHE_VERSION = 'v79';
+const CACHE_VERSION = 'v81';
 const CACHE_STATIC  = `static-${CACHE_VERSION}`;
 const CACHE_PAGES   = `pages-${CACHE_VERSION}`;
 const MAX_CACHE_BYTES = 2_000_000;
@@ -18,13 +18,13 @@ const MAX_CACHE_BYTES = 2_000_000;
 // large binaries (stars_bg.bin, images) must NOT be here: CacheStorage reads for large files are catastrophically slow on low-end devices. 
 // serve those w/ HTTP Cache-Control headers instead (max-age=86400, immutable on Cloudflare).
 const PRECACHE = [
-  '/js/perf.js?v=73',                 // match the ?v= on index.html's script tags
-  '/js/main.js?v=79',
-  '/css/deferred.css?v=79',
-  '/css/sim.css',
-  '/css/subpages.css',
-  '/css/fonts.css',
-  '/js/writing-nav.js',
+  '/js/perf.js?v=81',                 // match the ?v= on index.html's script tags
+  '/js/main.js?v=81',
+  '/css/deferred.css?v=81',
+  '/css/sim.css?v=81',
+  '/css/subpages.css?v=81',
+  '/css/fonts.css?v=81',
+  '/js/writing-nav.js?v=81',
   '/data/stars_named.json',
   '/favicon.svg',
   '/assets/fonts/eb-garamond-latin-400-normal.woff2',

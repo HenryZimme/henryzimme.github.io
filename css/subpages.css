@@ -71,6 +71,7 @@ a:hover { text-decoration: underline; }
   letter-spacing: 0.05em;
 }
 .skip-link:focus { left: 0; }
+main:focus { outline: none; }
 
 /* nav  */
 nav {
@@ -81,7 +82,7 @@ nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(to bottom, rgba(7, 9, 26, 0.92) 0%, rgba(7, 9, 26, 0.85) 60%, transparent 100%);
+  background: linear-gradient(to bottom, rgba(7, 9, 26, 0.97) 0%, rgba(7, 9, 26, 0.97) 75%, transparent 100%);
 }
 
 .nav-name {
@@ -314,6 +315,8 @@ sup a:hover { text-decoration: underline; }
 /* footer nav */
 .footer-nav {
   display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
   justify-content: space-between;
   margin-top: 3em;
   padding-top: 1.5em;

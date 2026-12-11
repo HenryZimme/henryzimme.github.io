@@ -25,7 +25,7 @@ const nav_pages = [
   if (idx === -1) return;
 
   const current = nav_pages[idx];
-  const prev    = idx > 0              ? nav_pages[idx - 1] : null;
+  const prev    = idx > 0 && nav_pages[idx - 1].section === current.section ? nav_pages[idx - 1] : null;
   const next    = idx < nav_pages.length - 1 && nav_pages[idx + 1].section === current.section ? nav_pages[idx + 1] : null;
 
   const nav_el = document.querySelector('footer.footer-nav');
@@ -35,6 +35,9 @@ const nav_pages = [
   const section_label = current.section === 'research' ? 'Research' : 'Writing';
 
   let html = `<a href="${section_href}" class="nav-back">← Back to ${section_label}</a>`;
+  if (prev) {
+    html += `\n  <a href="/${prev.slug}" class="nav-back">← Previous: ${prev.title}</a>`;
+  }
   if (next) {
     html += `\n  <a href="/${next.slug}" class="nav-back">Next: ${next.title} →</a>`;
   }
