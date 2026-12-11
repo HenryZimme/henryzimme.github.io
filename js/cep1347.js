@@ -21,7 +21,7 @@
       // load engine immediately (no IntersectionObserver needed; canvas is visible from frame 1)
       window.addEventListener('DOMContentLoaded', function() {
         let s = document.createElement('script');
-        s.src = '/js/cepheid-engine.js?v=81';
+        s.src = '/js/cepheid-engine.js?v=82';
         s.dataset.bootJson = '/data/master_data_boot.json';
         s.dataset.fullJson = '/data/master_data.json';
         document.body.appendChild(s);

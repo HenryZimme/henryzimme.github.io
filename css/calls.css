@@ -1,0 +1,56 @@
+.section-divider {
+      border: none;
+      border-top: 1px solid var(--panel-border);
+      margin: 3em 0;
+    }
+    /* pdf embed */
+    .pdf-breakout {
+      width: 100vw;
+      max-width: 1100px;
+      position: relative;
+      left: 50%;
+      transform: translateX(-50%);
+      margin: 0 0 1em;
+      padding: 0 28px;
+    }
+    /* diptych view */
+    .poem-diptych {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      margin: 0;
+    }
+    .poem-diptych a { display: block; }
+    .poem-diptych img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--panel-border);
+    }
+    .poem-diptych a + a img { border-left: none; }
+    .poem-caption {
+      font-family: 'Spectral', serif;
+      font-style: italic;
+      font-size: 13.5px;
+      color: var(--text-dim);
+      padding-top: 12px;
+    }
+    .pdf-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 14px 0 4px;
+    }
+    /* analysis section */
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--gold);
+      margin-bottom: 1.4em;
+    }
+    @media (max-width: 740px) {
+      .pdf-breakout { padding: 0 18px; }
+      .poem-diptych { grid-template-columns: 1fr; }
+      .poem-diptych a + a img { border-left: 1px solid var(--panel-border); border-top: none; }
+    }
+

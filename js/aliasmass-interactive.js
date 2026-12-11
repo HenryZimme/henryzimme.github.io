@@ -31,7 +31,7 @@ async function open(fig, name, btn) {
   if (!on) { live.hidden = true; img.hidden = false; return; }
   if (!live) {
     btn.disabled = true; btn.textContent = 'Loading…';
-    await Promise.all([css('/css/sim.css?v=81'), css('/css/aliasmass-figs.css?v=81')]);
+    await Promise.all([css('/css/sim.css?v=82'), css('/css/aliasmass-figs.css?v=82')]);
     const host = document.createElement('div');
     host.className = 'am-fig'; host.id = name;
     host.innerHTML = `<p class="am-hint">${HINT[name]}</p>` + TEMPLATE[name];

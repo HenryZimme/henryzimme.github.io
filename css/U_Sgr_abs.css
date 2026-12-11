@@ -1,0 +1,101 @@
+/* Scaffold (body, article-wrap, title, body p/h2/h3, figures, captions) lives
+   in subpages.css. This block keeps ONLY page-specific pieces: the poster
+   full-bleed breakout, the white figure background for the GIF, and the
+   pulsation sim. */
+
+/* fig & img: white background so the GIF's transparency renders correctly */
+.article-body figure img {
+  background-color: white;
+}
+
+.poster-breakout {
+  width: 100vw;
+  max-width: 1200px;
+  position: relative;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 3em 0;
+  padding: 0 28px;
+}
+
+.poster-iframe {
+  width: 100%;
+  aspect-ratio: 2.5 / 1;
+  border: 1px solid var(--panel-border);
+  border-radius: 4px;
+  background-color: #fff;
+}
+
+/* back to top */
+
+
+
+
+@media (max-width: 740px) {.poster-breakout { padding: 0 18px; }
+  .poster-iframe { aspect-ratio: auto; height: 400px; }}
+
+/*pulsation sim*/
+figure#usgr-sim {
+  position: relative;
+  width: 100%;
+  height: 560px;
+  margin: 2.2em 0;
+  background: rgba(0,0,0,0.35);
+  border: 1px solid var(--panel-border);
+  overflow: hidden;
+}
+#usgr-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#usgr-plot {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 320px;
+  pointer-events: none;
+}
+#usgr-hud {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+.usgr-hud-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.usgr-hud-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: rgba(226,221,212,0.35);
+}
+.usgr-hud-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--text);
+  letter-spacing: 0.03em;
+}
+.usgr-teff-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#usgr-hud-swatch {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+@media (max-width: 740px) {figure#usgr-sim { height: 460px; }
+  #usgr-plot { height: 280px; }
+  #usgr-hud { top: 10px; right: 10px; gap: 6px; }
+  .usgr-hud-val { font-size: 11px; }}

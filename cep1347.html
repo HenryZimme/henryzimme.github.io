@@ -24,10 +24,10 @@
   <link rel="icon" href="https://www.henryzimmerman.net/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/eb-garamond-latin-400-normal.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/eb-garamond-latin-400-italic.woff2">
-  <link rel="stylesheet" href="/css/fonts.css?v=81">
-  <link rel="stylesheet" href="/css/subpages.css?v=81">
-  <link rel="stylesheet" href="/css/sim.css?v=81">
-  <link rel="stylesheet" href="/css/cep1347.css?v=81">
+  <link rel="stylesheet" href="/css/fonts.css?v=82">
+  <link rel="stylesheet" href="/css/subpages.css?v=82">
+  <link rel="stylesheet" href="/css/sim.css?v=82">
+  <link rel="stylesheet" href="/css/cep1347.css?v=82">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <script type="application/ld+json">
@@ -209,10 +209,10 @@
   <button id="back-to-top" aria-label="Back to top">↑</button>
 
   <!-- film mode: activated by ?film query param -->
-  <script src="/js/cep1347.js?v=81"></script>
+  <script src="/js/cep1347.js?v=82"></script>
 
   <!-- back to top: delegated to writing-nav.js -->
-  <script src="/js/writing-nav.js?v=81" defer></script>
+  <script src="/js/writing-nav.js?v=82" defer></script>
 
   <!-- lazy-load sim engine when canvas enters viewport (matches index.html pattern) -->
   <script>
@@ -221,7 +221,7 @@
       obs.disconnect();
       if (document.documentElement.classList.contains('film-mode')) return; // film-mode loads engine separately
       let s = document.createElement('script');
-      s.src = '/js/cepheid-engine.js?v=81';
+      s.src = '/js/cepheid-engine.js?v=82';
       s.dataset.bootJson = '/data/master_data_boot.json';
       s.dataset.fullJson = '/data/master_data.json';
       document.body.appendChild(s);

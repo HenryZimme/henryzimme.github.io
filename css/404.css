@@ -1,0 +1,160 @@
+html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Spectral', Georgia, serif;
+      font-size: 17px;
+      line-height: 1.72;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* ── Star canvas ─────────────────────────────────────── */
+    #star-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    /* ── Nav ─────────────────────────────────────────────── */
+
+    .nav-links {
+      display: flex;
+      gap: 38px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--text-dim);
+      text-decoration: none;
+      transition: color 0.18s;
+    }
+    .nav-links a:hover { color: var(--gold); }
+
+    @media (max-width: 740px) {.nav-links { display: none; }}
+
+    /* ── 404 content ─────────────────────────────────────── */
+    main {
+      position: relative;
+      z-index: 1;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 0 52px 84px;
+    }
+
+    .err-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--gold);
+      opacity: 0.72;
+      margin-bottom: 20px;
+      animation: fadein 0.9s ease both;
+    }
+
+    .err-code {
+      font-family: 'EB Garamond', serif;
+      font-size: clamp(96px, 16vw, 172px);
+      line-height: 0.88;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      font-style: italic;
+      margin-bottom: 28px;
+      animation: fadein 0.9s 0.1s ease both;
+    }
+
+    .err-rule {
+      width: 56px;
+      height: 1px;
+      background: var(--gold-dim);
+      margin-bottom: 28px;
+      animation: fadein 0.9s 0.2s ease both;
+    }
+
+    .err-heading {
+      font-family: 'Spectral', serif;
+      font-size: clamp(18px, 2.5vw, 24px);
+      font-weight: 400;
+      color: var(--text);
+      margin-bottom: 14px;
+      animation: fadein 0.9s 0.25s ease both;
+    }
+
+    .err-body {
+      font-family: 'Spectral', serif;
+      font-size: 16px;
+      line-height: 1.7;
+      color: var(--text-dim);
+      max-width: 440px;
+      margin-bottom: 44px;
+      animation: fadein 0.9s 0.3s ease both;
+    }
+
+    .err-body em {
+      font-style: italic;
+      color: var(--text);
+    }
+
+    .err-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      animation: fadein 0.9s 0.4s ease both;
+    }
+
+    .btn-primary {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-decoration: none;
+      padding: 11px 24px;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      transition: background 0.18s, color 0.18s;
+    }
+    .btn-primary:hover {
+      background: var(--gold);
+      color: var(--bg);
+    }
+
+    .btn-secondary {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      text-decoration: none;
+      padding: 11px 24px;
+      border: 1px solid rgba(226, 221, 212, 0.18);
+      color: var(--text-dim);
+      transition: border-color 0.18s, color 0.18s;
+    }
+    .btn-secondary:hover {
+      border-color: var(--text-dim);
+      color: var(--text);
+    }
+
+    /* ── Signal annotation ───────────────────────────────── */
+    .signal-note {
+      position: fixed;
+      bottom: 36px;
+      right: 52px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+      color: rgba(226, 221, 212, 0.22);
+      text-align: right;
+      animation: fadein 1.4s 0.6s ease both;
+      pointer-events: none;
+    }
+
+    @keyframes fadein {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 740px) {main { padding: 0 24px 64px; }
+      .signal-note { right: 24px; bottom: 24px; }}
