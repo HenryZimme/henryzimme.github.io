@@ -1,5 +1,5 @@
 /* tokens: shared set lives in subpages.css. Status colors use the shared
-   --red / --green (UX-06); nothing app-specific needs redefining here. */
+   --red / --green; nothing app-specific needs redefining here. */
 
 html { scroll-behavior: smooth; }
 [id^="sec-"] { scroll-margin-top: 80px; }
