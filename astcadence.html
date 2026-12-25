@@ -137,7 +137,7 @@
 
     <h2 id="sec-aliasmass">2. Alias Mass</h2>
     <p>For one asteroid and one cadence, we can project the asteroid’s light-curve model onto the exposure times to get a set of brightness measurements, fit a two-harmonic model to those measurements at every trial period, and then turn the residuals into a posterior over period. I define that asteroid's loss \(L\) as the part of that posterior that's more than 5% from the true period.</p>
-    <details class="maths"><summary>The maths</summary><div class="eq">$$\begin{gathered}p(f)\propto\exp\!\left[-\frac{\mathrm{RSS}(f)}{2\sigma^2}\right]\\ L=1-\sum_{|P(f)-P|<0.05P}p(f)\\ \mathcal{M}=\mathbb{E}_{\pi_{\mathrm{pop}}}\,\mathbb{E}_{\phi}\,L\end{gathered}$$</div>
+    <details class="maths"><summary>The math</summary><div class="eq">$$\begin{gathered}p(f)\propto\exp\!\left[-\frac{\mathrm{RSS}(f)}{2\sigma^2}\right]\\ L=1-\sum_{|P(f)-P|<0.05P}p(f)\\ \mathcal{M}=\mathbb{E}_{\pi_{\mathrm{pop}}}\,\mathbb{E}_{\phi}\,L\end{gathered}$$</div>
     </details>
     <p>We don't need noise trials to evaluate it, as the profile likelihood gives us an analytic way to account for noise; we just need to evaluate it over 16 evenly spaced phases (start points for the light curve). To make it a population criterion, I average it over 165 asteroids with archival light curves; that average, \(\mathcal{M}\), is the alias mass. As no noise is simulated, the score is deterministic and smooth in the exposure times, which makes it cheap to compute and possible to optimize directly.</p>
 
