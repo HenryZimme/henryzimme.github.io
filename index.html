@@ -25,16 +25,21 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/eb-garamond-latin-400-italic.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/spectral-latin-400-italic.woff2">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" as="style" href="/css/fonts.css?v=82" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="/css/fonts.css?v=82"></noscript>
+  <link rel="preload" as="style" href="/css/fonts.css?v=84" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/css/fonts.css?v=84"></noscript>
   <style>:root {
+      /* channels, for see-through tints: rgb(var(--gold-rgb) / 0.4) */
+      --bg-rgb: 7 9 26;
+      --gold-rgb: 196 162 88;
+      --text-rgb: 226 221 212;
+      --blue-rgb: 120 165 210;
       --bg: #07091a;
       --gold: #c4a258;
-      --gold-dim: rgba(196, 162, 88, 0.25);
+      --gold-dim: rgb(var(--gold-rgb) / 0.25);
       --text: #e2ddd4;
-      --text-dim: rgba(226, 221, 212, 0.72);
-      --panel: rgba(7, 9, 26, 0.84);
-      --panel-border: rgba(196, 162, 88, 0.18);
+      --text-dim: rgb(var(--text-rgb) / 0.72);
+      --panel: rgb(var(--bg-rgb) / 0.84);
+      --panel-border: rgb(var(--gold-rgb) / 0.18);
       --blue: #78a5d2;
       /* synced with subpages.css */
       --red: #fca5a5;
@@ -42,6 +47,12 @@
       --radius-0: 0;
       --radius-soft: 6px;
       --radius-pill: 999px;
+      /* featured objects: sky markers, legend pills and research card dots */
+      --sky-cep1347: #c4a258;
+      --sky-usgr: #8ab8ff;
+      --sky-cindygraber: #5ecfbf;
+      --sky-bunting: #b07ecf;
+      --sky-an1991: #d4693a;
     }
 
     /* metric-matched Georgia fallback reduces layout shift while EB Garamond loads. */
@@ -100,14 +111,6 @@
     /* suppress focus ring for mouse users on elements that have a clear hover state */
     :focus:not(:focus-visible) { outline: none; }
 
-    /* card-cta anchors: mirror hover state on keyboard focus */
-    .card-cta:focus-visible {
-      border-color: rgba(120, 165, 210, 0.45) !important;
-      background: rgba(120, 165, 210, 0.09) !important;
-      outline: 2px solid var(--gold);
-      outline-offset: 3px;
-    }
-
     body {
       background: var(--bg);
       color: var(--text);
@@ -135,7 +138,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: linear-gradient(to bottom, rgba(7,9,26,0.65) 0%, transparent 100%);
+      background: linear-gradient(to bottom, rgb(var(--bg-rgb) / 0.65) 0%, transparent 100%);
       transition: background 0.3s ease;
     }
 
@@ -143,7 +146,7 @@
        legible under it. Desktop gets a gradient, no blur: blur over the
        animating canvas is the costliest thing to composite on scroll. */
     nav.nav--scrolled {
-      background: linear-gradient(to bottom, rgba(7,9,26,0.92) 0%, rgba(7,9,26,0.78) 100%);
+      background: linear-gradient(to bottom, rgb(var(--bg-rgb) / 0.92) 0%, rgb(var(--bg-rgb) / 0.78) 100%);
       border-bottom: 1px solid var(--panel-border);
     }
     @media (max-width: 740px) {
@@ -227,6 +230,7 @@
       color: var(--text-dim);
       max-width: 500px;
       line-height: 1.7;
+      text-wrap: balance;
       opacity: 0;
       animation: fade-in 0.5s 0.55s ease-out forwards;
     }
@@ -380,10 +384,10 @@
     }
 
 </style>
-  <link rel="stylesheet" href="/css/deferred.css?v=82" media="print" onload="this.media='all';this.onload=null" onerror="this.onerror=null;this.href+='&amp;retry=1'">
-  <noscript><link rel="stylesheet" href="/css/deferred.css?v=82"></noscript>
-  <link rel="stylesheet" href="/css/sim.css?v=82" media="print" onload="this.media='all';this.onload=null">
-  <noscript><link rel="stylesheet" href="/css/sim.css?v=82"></noscript>
+  <link rel="stylesheet" href="/css/deferred.css?v=84" media="print" onload="this.media='all';this.onload=null" onerror="this.onerror=null;this.href+='&amp;retry=1'">
+  <noscript><link rel="stylesheet" href="/css/deferred.css?v=84"></noscript>
+  <link rel="stylesheet" href="/css/sim.css?v=84" media="print" onload="this.media='all';this.onload=null">
+  <noscript><link rel="stylesheet" href="/css/sim.css?v=84"></noscript>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -391,7 +395,7 @@
     "@id": "https://www.henryzimmerman.net/#person",
     "name": "Henry Zimmerman",
     "url": "https://www.henryzimmerman.net/",
-    "image": "https://www.henryzimmerman.net/assets/pfps/HSZ_Headshot_BW.webp",
+    "image": "https://www.henryzimmerman.net/assets/pfps/HSZ_Headshot_2026.webp",
     "description": "Astrophysics researcher and writer at Phillips Academy Andover. Leading a VLT/ESPRESSO observing proposal for OGLE-LMC-CEP-1347 and coordinating multi-site asteroid observations.",
     "sameAs": ["https://github.com/HenryZimme", "https://orcid.org/0009-0009-5524-1593", "https://www.linkedin.com/in/henryszimmerman/"],
     "alumniOf": {
@@ -499,26 +503,29 @@
   canvas.style.height = ch + 'px';
   ctx.setTransform(s, 0, 0, s, 0, 0); // draw in CSS px, crisp on retina
 
-  const objs = [
-    { ra: 83.625,  dec: -69.27,  color: '#c4a258' },
-    { ra: 277.972, dec: -19.125, color: '#8ab8ff' },
-  ];
+  // the two fixed objects; js/main.js takes their coordinates from here
+  window.FIXED_SKY = {
+    cep1347: { ra_deg: 83.625,  dec_deg: -69.27 },
+    usgr:    { ra_deg: 277.972, dec_deg: -19.125 },
+  };
+  const root_style = getComputedStyle(document.documentElement);
 
-  for (const o of objs) {
-    const x = (o.ra / 360) * cw;
-    const y = (1 - (o.dec + 90) / 180) * ch;
+  for (const [key, o] of Object.entries(window.FIXED_SKY)) {
+    const x = (o.ra_deg / 360) * cw;
+    const y = (1 - (o.dec_deg + 90) / 180) * ch;
+    const color = root_style.getPropertyValue('--sky-' + key).trim();
     // glow
     const grd = ctx.createRadialGradient(x, y, 0, x, y, 14);
-    grd.addColorStop(0, o.color + 'aa');
-    grd.addColorStop(1, o.color + '00');
+    grd.addColorStop(0, color + 'aa');
+    grd.addColorStop(1, color + '00');
     ctx.beginPath(); ctx.arc(x, y, 14, 0, Math.PI * 2);
     ctx.fillStyle = grd; ctx.fill();
     // ring
     ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2);
-    ctx.strokeStyle = o.color + '66'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.strokeStyle = color + '66'; ctx.lineWidth = 1; ctx.stroke();
     // core
     ctx.beginPath(); ctx.arc(x, y, 3.5, 0, Math.PI * 2);
-    ctx.fillStyle = o.color; ctx.fill();
+    ctx.fillStyle = color; ctx.fill();
   }
 })();
 </script>
@@ -578,7 +585,7 @@
       <h2 class="section-heading">About</h2>
       <div class="about-grid">
         <div class="about-text">
-          <p class="about-lead">Hello! I'm Henry. Most of my time goes into time-domain astronomy: I'm currently the primary author of a VLT/ESPRESSO proposal with Dr. Bogumił Pilecki as PI to probe the merger history of a binary Cepheid in the Large Magellanic Cloud and developing the cadence-optimization framework that came out of it (arXiv:2612.07100).</p>
+          <p class="about-lead">Hello! I'm Henry. Most of my time goes into time-domain astronomy: I'm currently the primary author of a VLT/ESPRESSO proposal with Dr. Bogumił Pilecki as PI to probe the merger history of a binary Cepheid in the Large Magellanic Cloud and developing the cadence-optimization framework that came out of it (<a href="https://doi.org/10.48550/arXiv.2612.07100" target="_blank" rel="noopener">arXiv:2612.07100</a>).</p>
           <p> I keep much of the work where that same instinct started here too: the epistemology of Descartes, the 1755 Lisbon earthquake, Reagan's Strategic Defense Initiative, and a visual poem responding to a Kay WalkingStick diptych.</p>
           <p>Outside of all that, I'm a cross country captain, jazz guitarist, board games enthusiast, and someone who has spent an unreasonable number of hours in the Writing Center (first as a client, now as a tutor). I'm a very confident person who is generally wary of confidence and <span class="trail-word" data-word="false certainty">false certainty</span> (especially my own). I find that my most enduring questions don't disappear as my interests evolve: namely, what do I think about the world, and <span class="trail-word" data-word="why am I likely wrong">why am I likely wrong</span>?</p>
         </div>
@@ -589,22 +596,22 @@
                  source at parse time, no JS swap, no LCP delay.
                  sizes: 120px on mobile (profile-frame in 120px grid column),
                         367px on desktop (0.9fr of 880px section-inner minus 64px gap).
-                 at 2x mobile the browser picks 435w; at 2x desktop it picks 869w. -->
+                 at 2x mobile the browser picks 435w; at 2x desktop it picks 770w. -->
             <picture>
               <source
                 type="image/webp"
                 srcset="
-                  /assets/pfps/HSZ_Headshot_BW_medium.webp  435w,
-                  /assets/pfps/HSZ_Headshot_BW.webp          869w
+                  /assets/pfps/HSZ_Headshot_2026_medium.webp  435w,
+                  /assets/pfps/HSZ_Headshot_2026.webp          770w
                 "
                 sizes="(max-width: 740px) 120px, 367px">
               <source
                 type="image/jpeg"
-                srcset="/assets/pfps/HSZ_Headshot_BW.jpeg 869w"
+                srcset="/assets/pfps/HSZ_Headshot_2026.jpeg 770w"
                 sizes="(max-width: 740px) 120px, 367px">
               <img id="profile-img"
-                   src="/assets/pfps/HSZ_Headshot_BW.jpeg"
-                   width="869" height="938"
+                   src="/assets/pfps/HSZ_Headshot_2026.jpeg"
+                   width="770" height="831"
                    alt="Henry Zimmerman headshot"
                    fetchpriority="high"
                    decoding="async"></picture>
@@ -651,7 +658,7 @@
       <div class="research-cards">
 
         <div class="research-card" id="card-aliasmass">
-          <div class="card-id"><span class="card-dot" style="--c:#b07ecf"></span>Sole author, preprint, arXiv:2612.07100</div>
+          <div class="card-id"><span class="card-dot" style="--c:var(--sky-bunting)"></span>Sole author, preprint, arXiv:2612.07100</div>
           <h3 class="card-title">Efficient Bayesian Cadence Design for Single-Night Asteroid Rotation-Period Recovery</h3>
           <p class="card-summary">We were observing 19243 Bunting and 7605 Cindygraber on Slooh, and our observation design plan was just: "observe whatever we need more data for tonight." After the aliasing got pretty bad even with more data, I started thinking about how to maximize the information we get from a given number of observations. In this paper, I define a cheap, analytic method to rank how likely a cadence is to return an aliased period, and use it to design cadences that recover periods more often.</p>
           <div class="card-primary"><a class="card-link" href="/aliasmass">Full Paper &rarr;</a></div><div class="card-artifacts"><a class="artifact-link" href="/filehost/aliasmass.pdf">PDF &darr;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://doi.org/10.48550/arXiv.2612.07100" target="_blank" rel="noopener">arXiv &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://github.com/HenryZimme/alias-mass" target="_blank" rel="noopener">Code &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://scixplorer.org/abs/2026arXiv261207100Z/abstract" target="_blank" rel="noopener">ADS &#8599;</a></div>
@@ -664,14 +671,14 @@
         </div>
 
         <div class="research-card" id="card-astcadence">
-          <div class="card-id"><span class="card-dot" style="--c:#d4693a"></span>Sole author, interactive companion to the paper</div>
+          <div class="card-id"><span class="card-dot" style="--c:var(--sky-an1991)"></span>Sole author, interactive companion to the paper</div>
           <h3 class="card-title">Cadence Designer for Asteroid Rotation Periods</h3>
           <p class="card-summary">On the project page, you can move exposures and watch the probabilities change for each frequency, check the alias-mass ranking against Monte Carlo, browse per-asteroid results, and export an observing plan for an asteroid of your own if you so choose.</p>
           <div class="card-primary"><a class="card-link" href="/astcadence">Interactive Project Page &rarr;</a></div>
         </div>
 
         <div class="research-card" id="card-cep1347">
-          <div class="card-id"><span class="card-dot" style="--c:#c4a258"></span>Co-Investigator &amp; Primary Author, with Dr. Bogumił Pilecki</div>
+          <div class="card-id"><span class="card-dot" style="--c:var(--sky-cep1347)"></span>Co-Investigator &amp; Primary Author, with Dr. Bogumił Pilecki</div>
           <h3 class="card-title">CEP-1347: Merger-origin Investigation &amp; VLT Follow-up Proposal</h3>
           <p class="card-summary">After six years of OGLE-LMC-CEP-1347 photometry revealed a candidate rotational signal suggesting <span class="trail-word" data-word="merger spindown">merger spindown</span>, my window function analysis identified it as a 1-year sampling <span class="trail-word" data-word="alias">alias</span>, prompting my pivot to a VLT/ESPRESSO spectroscopic proposal with Dr. Bogumił Pilecki. With these chemical abundances, we will attempt to validate a dynamical template for identifying merger-origin Cepheids.</p>
           <div class="card-primary"><a class="card-link" href="/1347_methods">Alias Diagnostic: The Analysis That Invalidated My Own Result &rarr;</a></div><div class="card-artifacts"><a class="artifact-link" href="/cep1347">Live Sim &rarr;</a></div>
@@ -691,7 +698,7 @@
         </div>
 
         <div class="research-card" id="card-cindygraber">
-          <div class="card-id"><span class="card-dot" style="--c:#5ecfbf"></span>In prep, with Dr. José Zorrilla and Caroline Odden</div>
+          <div class="card-id"><span class="card-dot" style="--c:var(--sky-cindygraber)"></span>In prep, with Dr. José Zorrilla and Caroline Odden</div>
           <h3 class="card-title">Harmonic Aliasing of 7605 Cindygraber</h3>
           <p class="card-summary">I coordinated a multi-site Slooh campaign with citizen scientists remotely operating telescopes across three continents to determine the rotation period of main-belt asteroid 7605 Cindygraber, using a custom open-source scheduler to optimize observing cadence under variable site conditions.</p>
           <div class="card-primary"><a class="card-link" href="/asteroid_observer">Interactive Orbital Model: Scheduling Under Aliasing &rarr;</a></div><div class="card-artifacts"><a class="artifact-link ext" href="https://github.com/HenryZimme/asteroid-scheduler" target="_blank" rel="noopener">Scheduler &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link ext" href="https://github.com/HenryZimme/lcdb-observing-strategy" target="_blank" rel="noopener">Stats &#8599;</a><span class="artifact-sep">/</span><a class="artifact-link" href="/ccd_calibration">Calibration &rarr;</a></div>
@@ -716,7 +723,7 @@
         </div>
 
         <div class="research-card" id="card-usgr">
-          <div class="card-id"><span class="card-dot" style="--c:#8ab8ff"></span>Completed, with Dr. José Zorrilla</div>
+          <div class="card-id"><span class="card-dot" style="--c:var(--sky-usgr)"></span>Completed, with Dr. José Zorrilla</div>
           <h3 class="card-title">Characterizing Variability in Classical Cepheid U Sagittarii</h3>
           <p class="card-summary">Multi-band photometry of classical Cepheid U Sagittarii confirmed its 6.74-day period and produced a 40.8% vs. 1.9% V-to-I distance error gap, a direct demonstration of how interstellar dust corrupts Cepheid distance measurements.</p>
           <div class="card-primary"><a class="card-link" href="/U_Sgr_abs">Interactive Pulsation Simulation &amp; Full Abstract &rarr;</a></div>
@@ -739,7 +746,7 @@
     <h2 class="sim-title">OGLE-LMC-CEP-1347</h2>
     <div class="sim-rule"></div>
     <p class="sim-body">
-      This is the binary Cepheid I spent the past few months studying. The sim is built from real Fourier fits to six years of OGLE photometry; the same light curve I used to examine potential non-radial modes. Orbital mode runs the 58.85-day orbit in two minutes, with the Cepheid pulsing at its true rate, about 85 times per orbit. Pulsation mode slows a single 16.6-hour pulsation down to 3.5 seconds.
+      This is the binary Cepheid I spent the past few months studying. The sim is built from real Fourier fits to six years of OGLE photometry; the same light curve I used to examine potential non-radial modes. That search turned up a signal, but it was a <a class="sim-cite" href="/1347_methods">1-year sampling alias</a>, not the star. Orbital mode runs the 58.85-day orbit in two minutes, with the Cepheid pulsing at its true rate, about 85 times per orbit. Pulsation mode slows a single 16.6-hour pulsation down to 3.5 seconds.
     </p>
   </div>
 
@@ -747,7 +754,7 @@
   <div id="hud-table">
     <div class="hud-inner">
       <div class="hud-row"><span class="hud-label">V-band mag</span><span id="hud-mag" class="hud-val hud-val--text">--</span></div>
-      <div class="hud-row"><span class="hud-label">T<sub>eff</sub> Cepheid</span><span style="display:flex;align-items:center;gap:6px;"><span id="hud-teff" class="hud-val hud-val--red">-- K</span><span id="hud-teff-swatch" style="display:inline-block;width:9px;height:9px;border-radius:50%;flex-shrink:0;transition:background 0.3s;"></span></span></div>
+      <div class="hud-row"><span class="hud-label">T<sub>eff</sub> Cepheid</span><span class="hud-teff"><span id="hud-teff" class="hud-val hud-val--red">-- K</span><span id="hud-teff-swatch"></span></span></div>
       <div class="hud-row"><span class="hud-label">R&#8321; Cepheid</span><span id="hud-rad" class="hud-val hud-val--green">-- R&#9737;</span></div>
       <div class="hud-row"><span class="hud-label" id="hud-phase-label">&#966;<sub>orb</sub> orbital</span><span id="hud-phase" class="hud-val hud-val--purple">--</span></div>
     </div>
@@ -770,8 +777,8 @@
   <div id="sim-dock">
   <div id="sim-controls">
     <div class="mode-pill">
-      <button id="btn-orbital" class="btn-mode" onclick="window.setMode && window.setMode('orbital')">ORBITAL</button>
-      <button id="btn-pulsation" class="btn-mode" onclick="window.setMode && window.setMode('pulsation')">PULSATION</button>
+      <button id="btn-orbital" class="btn-mode">ORBITAL</button>
+      <button id="btn-pulsation" class="btn-mode">PULSATION</button>
     </div>
   </div>
   <p class="sim-params">K&#8321; = 28.5 km/s &middot; K&#8322; = 51.6 km/s &middot; P<sub>orb</sub> = 58.85 d &middot; Pulsation P<sub>puls</sub> = 0.690 d | Orbital and physical parameters from <a href="https://doi.org/10.3847/2041-8213/adb96b" target="_blank" rel="noopener" class="sim-cite">Espinoza-Arancibia &amp; Pilecki (2025)</a> and <a href="https://doi.org/10.3847/2041-8213/ac9fcc" target="_blank" rel="noopener" class="sim-cite">Pilecki et al. (2022)</a>.</p>
@@ -839,7 +846,7 @@
           </div>
           <div class="writing-content">
             <h3><a href="/believingbelief">Believing Belief</a></h3>
-            <p>I co-created this podcast series and philosophical website with Genie Han, examining theodicy, divine perfection, design arguments, and the epistemology of religious faith.</p>
+            <p>All knowledge rests on belief, even Descartes&rsquo; supposedly self-sufficient logic. I co-created this podcast series and philosophical website with Genie Han, examining theodicy, divine perfection, and design arguments.</p>
           </div>
         </div>
 
@@ -850,7 +857,7 @@
           </div>
           <div class="writing-content">
             <h3><a href="/sdi">Strategic Defense Dogma</a></h3>
-            <p>I look at Reagan's announcement of the Strategic Defense Initiative and analyze the political situation behind arguably the largest shift in U.S. deterrence strategy.</p>
+            <p>Reagan presented the Strategic Defense Initiative as a moral alternative to nuclear deterrence. I argue that the speech served political ends at the expense of strategic coherence.</p>
           </div>
         </div>
 
@@ -1240,8 +1247,9 @@
 </footer>
 
 <button id="back-to-top" title="Back to top" aria-label="Back to top">↑</button>
-<script src="/js/perf.js?v=82" defer data-cfasync="false"></script>
-<script src="/js/main.js?v=82" defer data-cfasync="false"></script>
+<script src="/js/theme.js?v=84" defer data-cfasync="false"></script>
+<script src="/js/perf.js?v=84" defer data-cfasync="false"></script>
+<script src="/js/main.js?v=84" defer data-cfasync="false"></script>
 <script>
   // service worker: cache-first for static assets, network-first for HTML
   if ('serviceWorker' in navigator) {
@@ -1253,7 +1261,7 @@
   const simObserver = new IntersectionObserver((entries) => {
     if (entries[0].isIntersecting) {
       const s = document.createElement('script');
-      s.src = '/js/cepheid-engine.js?v=82';
+      s.src = '/js/cepheid-engine.js?v=84';
       s.dataset.bootJson = '/data/master_data_boot.json';
       s.dataset.fullJson = '/data/master_data.json';
       document.body.appendChild(s);
@@ -1280,8 +1288,6 @@
   }, { rootMargin: '300px' }).observe(document.getElementById('research'));
 </script>
 
-<!-- trail toggle retired -->
-
 <div id="trail-card" role="status" aria-live="polite">
   <span class="trail-grip" aria-hidden="true"><img src="/favicon.svg" width="16" height="16" alt="" aria-hidden="true">Trail &rsaquo;</span>
   <button id="trail-collapse" aria-label="Collapse reading trail">&lsaquo;</button>
@@ -1294,7 +1300,7 @@
   <p id="trail-hint-text">Scroll and click the underlined words.</p>
   <div class="trail-words-list" id="trail-words-list"></div>
   <div id="trail-complete">
-    <span id="trail-complete-text">You read everything.</span>
+    <span id="trail-complete-text">You found all of them.</span>
     <div id="trail-connect">
       <p id="trail-connect-msg"></p>
       <div id="trail-connect-email"></div>

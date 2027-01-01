@@ -1,33 +1,10 @@
 (function() {
-  // ── film-mode auto-trigger ─────────────────────────────────────────────────
-  // ?film in the URL activates film mode without needing devtools.
-  // runs first, before any classList.contains('film-mode') read in this file.
-  if (/[?&]film\b/.test(window.location.search)) {
-    document.documentElement.classList.add('film-mode');
-  }
-
-  // hide all interactive HUD elements so nothing reads as a webpage during recording.
-  // injected once at module load, before the canvas is visible.
-  // selectors are intentionally broad to survive any class-name refactors.
-  (function injectFilmCSS() {
-    if (!document.documentElement.classList.contains('film-mode')) return;
-    var s = document.createElement('style');
-    s.textContent = [
-      '.btn-mode { display: none !important; }',
-      '#hud-readout, .hud-readout, #hud-panel, .hud-panel { display: none !important; }',
-      '#hud-mag, #hud-teff, #hud-rad, #hud-phase, #hud-phase-label, #hud-teff-swatch { display: none !important; }',
-      '.psw-warning, .scroll-hint, .ui-overlay, #photosensitivity-warning { display: none !important; }',
-    ].join('\n');
-    document.head.appendChild(s);
-  }());
-
   // ── config ──────────────────────────────────────────────────────────────────
   var MODES         = new Set(['orbital', 'pulsation']);
   var COMPANION_RAD = 12.51;   // R_sun (Espinoza-Arancibia & Pilecki 2025)
   var FALLBACK_COL  = '#ffe066';
   var R_SUN_KM      = 695700;
   var P_ORB_D       = 58.85;
-  var P_ORB_S       = P_ORB_D * 86400;
   var P_PULS        = 0.69001; // days
   var T0_ORB        = 2459050.0; // orbital reference epoch HJD (Pilecki+ 2022 Table 1)
   var T0_PULS       = 2459510.64947; // pulsation reference epoch HJD (Fourier r=2 fit to Pilecki RVs)
@@ -87,29 +64,16 @@
       });
     }
   }
-  function drawBgStars(cw, ch, par_tx, par_ty, t_s) {
+  function drawBgStars(cw, ch, t_s) {
     ensureBgStars(cw, ch);
     if (!bgStars) return;
-    if (!par_tx && !par_ty) {
-      if (!bgLayers) buildBgLayers(cw, ch);
-      if (LITE) return;
-      ctx.save();
-      for (var g = 0; g < bgLayers.length; g++) {
-        ctx.globalAlpha = (1 + 0.08 * Math.sin(2 * Math.PI * t_s / BG_GROUPS[g][0] + BG_GROUPS[g][1])) / 1.08;
-        ctx.drawImage(bgLayers[g], 0, 0, cw, ch);
-      }
-      ctx.restore();
-      return;
-    }
+    if (!bgLayers) buildBgLayers(cw, ch);
+    if (LITE) return;
     ctx.save();
-    for (var i = 0; i < bgStars.length; i++) {
-      var s = bgStars[i];
-      // twinkle: ±8% alpha oscillation, slow, unique period per star
-      var twinkle = 1 + 0.08 * Math.sin(2 * Math.PI * t_s / s.twp + s.twf);
-      // parallax counter-shift: stars with low dep move less than camera
-      paintBgStar(ctx, s, s.x + par_tx * (s.dep - 1), s.y + par_ty * (s.dep - 1), Math.max(0, s.a * twinkle));
+    for (var g = 0; g < bgLayers.length; g++) {
+      ctx.globalAlpha = (1 + 0.08 * Math.sin(2 * Math.PI * t_s / BG_GROUPS[g][0] + BG_GROUPS[g][1])) / 1.08;
+      ctx.drawImage(bgLayers[g], 0, 0, cw, ch);
     }
-    ctx.globalAlpha = 1;
     ctx.restore();
   }
   function buildBgLayers(cw, ch) {
@@ -269,78 +233,8 @@
   var offscreen   = false;          // set by IntersectionObserver when canvas leaves viewport
   var speed       = 1;              // playback speed multiplier (0.5 / 1 / 2)
   var loopRunning = false;          // guards against scheduling two rAF loops at once
-  var filmFadeStartTime = null; // for film-mode fade-in and end card timing
-  var filmStartTime = null;
-  var filmCurrentMode = null;
-
-  // film-mode pulsation shockwave rings: emitted at each radius peak
-  var puls_rings      = [];
-  var prev_r1         = null;  // previous frame radius for peak detection
-  var puls_was_rising = false;
-  var last_ring_time  = null;  // wall-clock ms of last ring emission (time-based trigger)
-
-  var FILM_SEGMENTS = [
-    { start:  0, end:  5, mode: 'pulsation' },
-    { start:  5, end: 13, mode: 'orbital'   },
-    { start: 13, end: 17, mode: 'pulsation' },
-    { start: 17, end: 25, mode: 'orbital'   }   // zoom-out sequence + end card hold
-  ];
-
-  // film-mode only: ken burns camera state
-  var cam_dissolve_start = null;
-  var CAM_DISSOLVE_DUR   = 400; // ms
-
-  // ken burns keyframes: zoom scales the star area, tx/ty pan content in px (at zoom=1).
-  // positive tx shifts content right, positive ty shifts content down.
-  // all keyframes are in film-time seconds, clamped outside range.
-  // matched to FILM_SEGMENTS: pulsation (0-15s), orbital (15-42s), pulsation (42-62s), orbital (62-75s).
-  // pivot is mode-aware (see applyFilmCamera): pulsation pivots on the star (sh*0.35), orbital on center.
-  var CAM_KEYFRAMES = [
-    // pulsation (0–5s): open, push in on the breathing star
-    { t:  0.0, zoom: 1.00, tx:  0, ty:  0 },
-    { t:  2.0, zoom: 1.45, tx:  0, ty:  0 }, // push into star
-    { t:  4.5, zoom: 1.20, tx:  0, ty:  0 }, // ease back before cut
-
-    // orbital (5–13s): pull back to reveal the binary, drift
-    { t:  5.5, zoom: 0.82, tx:  0, ty:  0 }, // wide reveal
-    { t:  8.0, zoom: 1.00, tx: 32, ty: -8 }, // drift following Cepheid arc
-    { t: 12.0, zoom: 0.88, tx:  0, ty:  0 }, // settle before cut
-
-    // pulsation (13–17s): hardest push, intimate, maximum drama
-    { t: 13.5, zoom: 1.55, tx:  0, ty:  0 }, // deep push
-    { t: 16.5, zoom: 1.10, tx:  0, ty:  0 }, // begin pull-out
-
-    // orbital zoom-out (17–25s): brief wide, then rapid pull to dot, end card hold
-    { t: 17.5, zoom: 0.85, tx:  0, ty:  0 }, // settle wide
-    { t: 19.5, zoom: 0.018, tx: 0, ty:  0 }, // rapid pull, system becomes two dots
-    { t: 25.0, zoom: 0.018, tx: 0, ty:  0 }, // hold through end card
-  ];
-
-  function filmModeForTime(t) {
-    for (var i = FILM_SEGMENTS.length - 1; i >= 0; i--) {
-      if (t >= FILM_SEGMENTS[i].start) return FILM_SEGMENTS[i].mode;
-    }
-    return FILM_SEGMENTS[0].mode;
-  }
-
-  function updateFilmTimeline(now) {
-    if (!document.documentElement.classList.contains('film-mode')) return;
-    if (filmStartTime === null) filmStartTime = now;
-    if (captionStartTime === null) captionStartTime = now;
-    if (filmFadeStartTime === null) filmFadeStartTime = now;
-
-    var t = (now - filmStartTime) / 1000;
-    var nextMode = filmModeForTime(t);
-
-    if (filmCurrentMode !== nextMode) {
-      filmCurrentMode = nextMode;
-      setMode(nextMode);
-      cam_dissolve_start = now; // triggers cross-dissolve overlay
-    }
-  }
-
   // guided first-loop captions
-  // times are in ms; designed for 60s film-mode orbit (one full orbit = 60,000ms)
+  // times are in ms after the orbital view first shows
   var captionStartTime = null;
 
   var CAPTIONS = [
@@ -372,7 +266,6 @@
   var LITE      = false;
   function renderDpr() {
     var d = window.devicePixelRatio || 1;
-    if (document.documentElement.classList.contains('film-mode')) return d;
     return Math.min(d, LITE ? 1 : 2);
   }
   function enableLite() {
@@ -395,10 +288,6 @@
   var bounds = { a1: 0, a2: 0, minV: 99, maxV: -99 };
 
   // ── helpers ────────────────────────────────────────────────────────────────
-
-  function safeGet(arr, idx, fb) {
-    return (arr && arr[idx] !== undefined) ? arr[idx] : fb;
-  }
 
   function hexToRgba(hex, a) {
     var r = parseInt(hex.slice(1, 3), 16);
@@ -813,7 +702,7 @@
     ctx.save();
 
     // ── plot panel background (prevents canvas bg showing through at curve crossings) ──
-    ctx.fillStyle = 'rgba(7,9,26,0.72)';
+    ctx.fillStyle = tint('bg', 0.72);
     ctx.fillRect(px, py, pw, ph);
 
     // ── RV color bands between curves ──
@@ -829,7 +718,7 @@
       if (bandH < 1) continue;
       // amber where Cepheid is above companion (rv1>rv2), red otherwise
       var col_b = (rv1[ri_b] > rv2[ri_b])
-        ? 'rgba(196,162,88,0.11)'
+        ? tint('gold', 0.11)
         : 'rgba(248,113,113,0.11)';
       ctx.fillStyle = col_b;
       ctx.fillRect(px + inset + kb * step, yTop, step + 0.5, bandH);
@@ -978,7 +867,7 @@
       ctx.save();
       ctx.translate(px + 14, py + padTop + drawH / 2);
       ctx.rotate(-Math.PI / 2);
-      ctx.font = '10px \'JetBrains Mono\', monospace';
+      ctx.font = '11px \'JetBrains Mono\', monospace';
       ctx.fillStyle = 'rgba(255,255,255,0.50)';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -986,7 +875,7 @@
       ctx.restore();
 
       // y-axis ticks, brighter, larger font
-      ctx.font = '10px \'JetBrains Mono\', monospace';
+      ctx.font = '11px \'JetBrains Mono\', monospace';
       ctx.fillStyle = 'rgba(255,255,255,0.50)';
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'right';
@@ -1003,7 +892,7 @@
       ctx.textBaseline = 'top';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(255,255,255,0.50)';
-      ctx.font = '10px \'JetBrains Mono\', monospace';
+      ctx.font = '11px \'JetBrains Mono\', monospace';
       for (var xp = 0; xp <= 1; xp += 0.25) {
         ctx.textAlign = xp === 0 ? 'left' : xp === 1 ? 'right' : 'center';
         ctx.fillText('\u03C6=' + xp.toFixed(2), px + inset + xp * plotW, py + ph - padBottom + 5);
@@ -1011,7 +900,7 @@
       ctx.textAlign = 'center'; // reset
 
       // attribution
-      ctx.font = '9px \'JetBrains Mono\', monospace';
+      ctx.font = '11px \'JetBrains Mono\', monospace';
       ctx.textAlign = 'left';
       ctx.textBaseline = 'alphabetic';
       ctx.fillStyle = 'rgba(255,255,255,0.55)';
@@ -1019,7 +908,7 @@
     }
 
     // canvas legend, replaces #rv-legend HTML element, always drawn on canvas
-    ctx.font = '10px \'JetBrains Mono\', monospace';
+    ctx.font = '11px \'JetBrains Mono\', monospace';
     ctx.textBaseline = 'top';
     ctx.textAlign = 'left';
     ctx.fillStyle = 'rgba(96,165,250,0.85)';
@@ -1066,7 +955,7 @@
       ctx.save();
       ctx.translate(px + 10, py + padTop + drawH / 2);
       ctx.rotate(-Math.PI / 2);
-      ctx.font = '9px \'JetBrains Mono\', monospace';
+      ctx.font = '11px \'JetBrains Mono\', monospace';
       ctx.fillStyle = 'rgba(96,165,250,0.85)';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -1127,7 +1016,7 @@
 
     // y-axis magnitude ticks (bright = small mag = top; faint = large mag = bottom)
     if (!getStarArea().mobile) {
-      ctx.font = '10px \'JetBrains Mono\', monospace';
+      ctx.font = '11px \'JetBrains Mono\', monospace';
       ctx.fillStyle = 'rgba(255,255,255,0.50)';
       ctx.textBaseline = 'middle';
       ctx.textAlign = 'right';
@@ -1142,13 +1031,13 @@
     }
 
     // title
-    ctx.font = '10px \'JetBrains Mono\', monospace';
+    ctx.font = '11px \'JetBrains Mono\', monospace';
     ctx.fillStyle = 'rgba(96,165,250,0.85)';
     ctx.textAlign = 'left';
     ctx.fillText('V-band light curve \u00B7 pulsation phase', px + inset, py + 14);
 
     // legend top-right
-    ctx.font = '10px \'JetBrains Mono\', monospace';
+    ctx.font = '11px \'JetBrains Mono\', monospace';
     ctx.textAlign = 'right';
     ctx.fillStyle = '#60a5fa';
     ctx.fillText('Fourier fit', px + pw - inset, py + padTop + 10);
@@ -1186,7 +1075,7 @@
     ctx.fill();
 
     // R label and live value
-    ctx.font = '10px \'JetBrains Mono\', monospace';
+    ctx.font = '11px \'JetBrains Mono\', monospace';
     ctx.fillStyle = 'rgba(134,239,172,0.70)';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'top';
@@ -1197,7 +1086,7 @@
 
     // radius axis ticks (desktop only, strip is too narrow on mobile)
     if (!getStarArea().mobile) {
-      ctx.font = '10px \'JetBrains Mono\', monospace';
+      ctx.font = '11px \'JetBrains Mono\', monospace';
       ctx.fillStyle = 'rgba(255,255,255,0.50)';
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
@@ -1244,60 +1133,9 @@
     ctx.restore();
   }
 
-  // ── film-mode camera helpers (no-op outside film-mode) ────────────────────
-
-  function smoothstep(t) {
-    t = Math.max(0, Math.min(1, t));
-    return t * t * (3 - 2 * t);
-  }
-
-  // interpolate between CAM_KEYFRAMES using smoothstep easing within each segment
-  function getCamState(t_s) {
-    var kf = CAM_KEYFRAMES;
-    if (t_s <= kf[0].t) return { zoom: kf[0].zoom, tx: kf[0].tx, ty: kf[0].ty };
-    var last = kf[kf.length - 1];
-    if (t_s >= last.t) return { zoom: last.zoom, tx: last.tx, ty: last.ty };
-    for (var i = 0; i < kf.length - 1; i++) {
-      if (t_s >= kf[i].t && t_s < kf[i + 1].t) {
-        var dur = kf[i + 1].t - kf[i].t;
-        var et  = smoothstep((t_s - kf[i].t) / dur);
-        return {
-          zoom: kf[i].zoom + (kf[i + 1].zoom - kf[i].zoom) * et,
-          tx:   kf[i].tx   + (kf[i + 1].tx   - kf[i].tx)   * et,
-          ty:   kf[i].ty   + (kf[i + 1].ty   - kf[i].ty)   * et,
-        };
-      }
-    }
-    return { zoom: 1, tx: 0, ty: 0 };
-  }
-
-  // apply ken burns camera transform inside the star-area clip.
-  // pivot is mode-aware: pulsation pivots on the star (sh*0.35), orbital on area center (sh/2).
-  // result: zoom pushes INTO the relevant subject rather than toward an arbitrary center.
-  function applyFilmCamera(cam, mode, sw, sh) {
-    var pivot_x = sw / 2;
-    var pivot_y = (mode === 'pulsation') ? sh * 0.35 : sh / 2;
-    ctx.translate(pivot_x + cam.tx, pivot_y + cam.ty);
-    ctx.scale(cam.zoom, cam.zoom);
-    ctx.translate(-pivot_x, -pivot_y);
-  }
-
-  // radial vignette drawn over the entire canvas including plots and captions
-  function drawVignette(cw, ch) {
-    var vcx = cw / 2, vcy = ch / 2;
-    var vr  = Math.max(cw, ch) * 0.78;
-    var grad = ctx.createRadialGradient(vcx, vcy, vr * 0.32, vcx, vcy, vr);
-    grad.addColorStop(0, 'rgba(0,0,0,0)');
-    grad.addColorStop(1, 'rgba(0,0,0,0.60)');
-    ctx.save();
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, cw, ch);
-    ctx.restore();
-  }
-
   // ── main loop ──────────────────────────────────────────────────────────────
 
-  var ORBIT_DURATION_S  = (document.documentElement.classList.contains('film-mode')) ? 60.0 : 120.0;
+  var ORBIT_DURATION_S  = 120.0;
   var PULS_DURATION_S   = 3.5;  // wall-clock seconds per simulated pulsation cycle
 
   function animate(now) {
@@ -1308,9 +1146,7 @@
       requestAnimationFrame(animate);
       return;
     }
-    // capture first-frame timestamp for film-mode fade-in and end card
-    var isFilm = document.documentElement.classList.contains('film-mode');
-    if (!isFilm && !paused && !offscreen && lastTime !== null) {
+    if (!paused && !offscreen && lastTime !== null) {
       if (LITE && now - lastTime < 31) { requestAnimationFrame(animate); return; }
       if (!LITE && fpsSamples.length < 60) {
         fpsSamples.push(now - lastTime);
@@ -1319,8 +1155,6 @@
         }
       }
     }
-    if (isFilm) updateFilmTimeline(now);
-    if (isFilm && filmFadeStartTime === null) filmFadeStartTime = now;
 
     var p = data.physics_frames;
     var dpr = renderDpr();
@@ -1381,21 +1215,8 @@
     var star = getStarArea();
     var sw = star.w, sh = star.h;
 
-    var zoom, cx, cy;
-    if (isFilm && currentMode === 'pulsation') {
-      zoom = (Math.min(sw, sh) * 0.14) / maxR1;
-      cx = sw / 2;
-      cy = sh * 0.35;
-    } else if (isFilm) {
-      zoom = (Math.min(sw, sh) * 0.50) / bounds.a2;
-      cx = sw / 2;
-      cy = sh / 2;
-    } else {
-      var fit = getOrbitFit(p, sw, sh, currentMode === 'pulsation');
-      zoom = fit.zoom;
-      cx = fit.cx;
-      cy = fit.cy;
-    }
+    var fit  = getOrbitFit(p, sw, sh, currentMode === 'pulsation');
+    var zoom = fit.zoom, cx = fit.cx, cy = fit.cy;
 
     // screen positions
     var s1x = cx + x1 * zoom, s1y = cy + y1 * zoom;
@@ -1404,22 +1225,13 @@
     var pr2 = Math.max(2, COMPANION_RAD * zoom);
 
     // ── plots ──
-    // in film mode, fade the plot out during the zoom-out sequence (film_t_s 17→19)
-    var plot_alpha = 1;
-    if (isFilm && filmStartTime !== null) {
-      var fts = (now - filmStartTime) / 1000;
-      if (fts >= 17) plot_alpha = Math.max(0, 1 - (fts - 17) / 2);
+    ctx.save();
+    if (currentMode === 'pulsation') {
+      drawLightCurve(puls_phi);
+    } else {
+      drawRVPlot(orbitPhase, puls_phi);
     }
-    if (plot_alpha > 0) {
-      ctx.save();
-      ctx.globalAlpha = plot_alpha;
-      if (currentMode === 'pulsation') {
-        drawLightCurve(puls_phi);
-      } else {
-        drawRVPlot(orbitPhase, puls_phi);
-      }
-      ctx.restore();
-    }
+    ctx.restore();
 
     // clip all star-area drawing so nothing bleeds into the plot region below
     ctx.save();
@@ -1427,25 +1239,13 @@
     ctx.rect(0, 0, sw, star.h);
     ctx.clip();
 
-    // film-mode ken burns: scale/translate around star-area center.
-    // applied after clip so the crop boundary stays fixed to the viewport.
-    // no-op in normal mode.
-    var film_cam   = { zoom: 1, tx: 0, ty: 0 };
-    var film_t_s   = 0;
-    if (isFilm && filmStartTime !== null) {
-      film_t_s = (now - filmStartTime) / 1000;
-      film_cam = getCamState(film_t_s);
-      applyFilmCamera(film_cam, currentMode, sw, sh);
-    }
-
-    drawBgStars(sw, star.h, film_cam.tx, film_cam.ty, now / 1000);
+    drawBgStars(sw, star.h, now / 1000);
 
     // ── LMC haze: two-pass elongated bar, asymmetric, offset nucleus ──
     // pass 1: main bar body, wide, horizontal-ish elongation across upper-right quadrant
     // pass 2: offset nucleus, smaller, slightly brighter, the LMC bar center
-    // in film mode: visible in pulsation segments too (star IS in the LMC), opacity boosted
-    if (currentMode !== 'pulsation' || isFilm) {
-      var haze_scale = isFilm ? 1.0 : 0.38; // non-film: much fainter, so as not to distract
+    if (currentMode !== 'pulsation') {
+      var haze_scale = 0.38; // faint, so as not to distract
 
       ctx.save();
       // pass 1: bar body, wide, tilted ellipse
@@ -1493,7 +1293,7 @@
       ctx.beginPath();
       ctx.ellipse(cx, cy, bounds.a2 * zoom, bounds.a2 * zoom * COS_I, 0, 0, Math.PI * 2);
       ctx.stroke();
-      ctx.strokeStyle = 'rgba(196,162,88,0.78)';
+      ctx.strokeStyle = tint('gold', 0.78);
       ctx.beginPath();
       ctx.ellipse(cx, cy, bounds.a1 * zoom, bounds.a1 * zoom * COS_I, 0, 0, Math.PI * 2);
       ctx.stroke();
@@ -1550,8 +1350,8 @@
           ctx.stroke();
         }
       };
-      if (trail1.length > 2) strokeTrail(trail1, isFilm ? 5.5 : 3.5, isFilm ? 0.75 : 0.55, function(pt, a) { return hexToRgba(pt.col, a); });
-      if (trail2.length > 2) strokeTrail(trail2, isFilm ? 4.4 : 2.8, isFilm ? 0.65 : 0.45, function(pt, a) { return 'rgba(248,113,113,' + a.toFixed(3) + ')'; });
+      if (trail1.length > 2) strokeTrail(trail1, 3.5, 0.55, function(pt, a) { return hexToRgba(pt.col, a); });
+      if (trail2.length > 2) strokeTrail(trail2, 2.8, 0.45, function(pt, a) { return 'rgba(248,113,113,' + a.toFixed(3) + ')'; });
       ctx.restore();
     }
 
@@ -1564,69 +1364,9 @@
       drawStar(s2x, s2y, pr2, '#f87171', false, 0.5);
     }
 
-    // ── pulsation shockwave rings (film mode only) ──
-    // time-based emission: one ring per pulsation cycle (PULS_DURATION_S wall seconds).
-    // more reliable than edge detection on a smoothly varying r1 at 60fps.
-    if (isFilm && currentMode === 'pulsation') {
-      var ring_interval_ms = PULS_DURATION_S * 1000;
-      if (last_ring_time === null) {
-        last_ring_time = now;
-        puls_rings.push({ born_ms: now, x: s1x, y: s1y, r_start: pr1, col: col1 || FALLBACK_COL });
-      } else if (now - last_ring_time >= ring_interval_ms) {
-        last_ring_time += ring_interval_ms; // step forward exactly, avoids drift
-        puls_rings.push({ born_ms: now, x: s1x, y: s1y, r_start: pr1, col: col1 || FALLBACK_COL });
-      }
-
-      // prune expired rings (lifetime 2400ms)
-      var RING_LIFE = 2400;
-      puls_rings = puls_rings.filter(function(rg) { return now - rg.born_ms < RING_LIFE; });
-
-      for (var ri = 0; ri < puls_rings.length; ri++) {
-        var rg = puls_rings[ri];
-        var rg_age = (now - rg.born_ms) / 1000;
-        var rg_t   = rg_age / (RING_LIFE / 1000); // 0→1 over lifetime
-        // exponential fade: punchy at start, lingers as it expands
-        var rg_a   = Math.max(0, 0.80 * Math.pow(1 - rg_t, 1.6));
-        if (rg_a <= 0) continue;
-        // outer ring expands to 3x star radius over lifetime
-        var rg_r   = rg.r_start * (1 + rg_t * 2.0);
-        ctx.save();
-        ctx.globalAlpha = rg_a;
-        ctx.strokeStyle = rg.col;
-        ctx.lineWidth   = Math.max(0.5, 3.0 * (1 - rg_t));
-        ctx.shadowBlur  = 10;
-        ctx.shadowColor = rg.col;
-        ctx.beginPath();
-        ctx.arc(rg.x, rg.y, rg_r, 0, Math.PI * 2);
-        ctx.stroke();
-        // inner echo: slower expansion, suggests atmospheric harmonic
-        var rg_r2 = rg.r_start * (1 + rg_t * 0.9);
-        ctx.globalAlpha = rg_a * 0.32;
-        ctx.lineWidth   = Math.max(0.3, 1.5 * (1 - rg_t));
-        ctx.shadowBlur  = 0;
-        ctx.beginPath();
-        ctx.arc(rg.x, rg.y, rg_r2, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.restore();
-      }
-    } else {
-      // reset when leaving pulsation film mode so rings restart cleanly on re-entry
-      if (!isFilm || currentMode !== 'pulsation') {
-        last_ring_time = null;
-        puls_rings     = [];
-        prev_r1        = null;
-      }
-    }
-
-    // ── star labels: fade out after 15s in film mode, always-on otherwise ──
-    var labelAlpha = 1;
-    if (document.documentElement.classList.contains('film-mode') && captionStartTime !== null) {
-      var labelElapsed = now - captionStartTime;
-      labelAlpha = labelElapsed < 15000 ? 1 : Math.max(0, 1 - (labelElapsed - 15000) / 3000);
-    }
-    if (currentMode !== 'pulsation' && labelAlpha > 0) {
+    // ── star labels ──
+    if (currentMode !== 'pulsation') {
       ctx.save();
-      ctx.globalAlpha = labelAlpha;
       ctx.font = '12px \'JetBrains Mono\', monospace';
       ctx.textBaseline = 'middle';
 
@@ -1647,7 +1387,7 @@
           if (alpha <= 0.01) return;
           var clampedRx = Math.max(4, rx);
           ctx.globalAlpha = alpha;
-          ctx.fillStyle = 'rgba(7,9,26,0.72)';
+          ctx.fillStyle = tint('bg', 0.72);
           ctx.beginPath();
           ctx.roundRect(clampedRx, sy - 9, rw, rh, 3);
           ctx.fill();
@@ -1655,9 +1395,9 @@
           ctx.globalAlpha = alpha * 0.92;
           ctx.fillText(text, clampedRx + pad, sy);
         };
-        drawAt(sx + gap,      (1 - t) * labelAlpha);
-        drawAt(sx - gap - rw, t       * labelAlpha);
-        ctx.globalAlpha = labelAlpha;
+        drawAt(sx + gap,      1 - t);
+        drawAt(sx - gap - rw, t);
+        ctx.globalAlpha = 1;
       };
 
       drawLabel(s1x, s1y, pr1, 'Cepheid',   '#ffe4a0');
@@ -1668,7 +1408,7 @@
     // ── scale bar: 0.1 AU (orbital only) ──────────────────────────────
     // a_total = a1+a2 = (K1+K2)*P/(2π*sin i) = 0.516 AU; 1 AU = 215.032 R_sun
     // zoom maps R_sun → px, so 0.1 AU = 21.503 R_sun → 21.503*zoom px
-    if (currentMode !== 'pulsation' && !isFilm) {
+    if (currentMode !== 'pulsation') {
       var scaleRsun = 0.1 * 215.032;   // 21.503 R_sun = 0.1 AU
       var scalePx   = scaleRsun * zoom;
       var sbX = 18, sbY = star.h - 20;
@@ -1685,7 +1425,7 @@
       ctx.moveTo(sbX + scalePx, sbY - sbTickH);
       ctx.lineTo(sbX + scalePx, sbY + sbTickH);
       ctx.stroke();
-      ctx.font = '10px \'JetBrains Mono\', monospace';
+      ctx.font = '11px \'JetBrains Mono\', monospace';
       ctx.fillStyle = 'rgba(255,255,255,0.50)';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
@@ -1695,31 +1435,10 @@
 
     ctx.restore(); // end star-area clip
 
-    // film-mode cross-dissolve: dark overlay that fades out after mode transitions.
-    // applied after the clip restore so it covers the full star area in screen space,
-    // unaffected by the camera transform inside the clip.
-    if (isFilm && cam_dissolve_start !== null) {
-      var d_age = now - cam_dissolve_start;
-      if (d_age < CAM_DISSOLVE_DUR) {
-        var d_alpha = (1 - d_age / CAM_DISSOLVE_DUR) * 0.60;
-        ctx.save();
-        ctx.globalAlpha = d_alpha;
-        ctx.fillStyle = '#07091a';
-        ctx.fillRect(0, 0, sw, sh);
-        ctx.restore();
-      }
-    }
-
-    // ── object id label (top-left of star area, always visible; fades after 8s in film mode) ──
-    var idAlpha = 1;
-    if (document.documentElement.classList.contains('film-mode') && captionStartTime !== null) {
-      var idElapsed = now - captionStartTime;
-      idAlpha = idElapsed < 8000 ? 1 : Math.max(0, 1 - (idElapsed - 8000) / 2000);
-    }
-    if (idAlpha > 0) {
+    // ── object id label (top-left of star area) ──
+    {
       ctx.save();
-      ctx.globalAlpha = idAlpha;
-      ctx.font = '10px \'JetBrains Mono\', monospace';
+      ctx.font = '11px \'JetBrains Mono\', monospace';
       ctx.textBaseline = 'top';
       ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(255,255,255,0.55)';
@@ -1755,8 +1474,8 @@
       if (hud.phase) hud.phase.innerText = orbitPhase.toFixed(3);
     }
 
-    // ── guided captions: in film mode show in all modes; otherwise orbital only ──
-    if (isFilm || currentMode === 'orbital') {
+    // ── guided captions (orbital only) ──
+    if (currentMode === 'orbital') {
       if (captionStartTime === null) captionStartTime = now;
       var elapsed = now - captionStartTime;
       var starArea = getStarArea();
@@ -1772,173 +1491,46 @@
 
         ctx.save();
 
-        if (isFilm) {
-          // documentary bottom-third style: EB Garamond, no pill, text-shadow only
-          ctx.font = '22px \'EB Garamond\', serif';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-
-          // word-wrap helper
-          function wrapFilmText(text, maxW) {
-            var words = text.split(' ');
-            var lines = [];
-            var cur = '';
-            for (var wi = 0; wi < words.length; wi++) {
-              var test = cur ? cur + ' ' + words[wi] : words[wi];
-              if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = words[wi]; }
-              else cur = test;
-            }
-            if (cur) lines.push(cur);
-            return lines;
+        ctx.font = '15px \'JetBrains Mono\', monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        var maxCapW2 = starArea.w - 40;
+        function wrapText(text, maxW) {
+          var words = text.split(' ');
+          var lines2 = [];
+          var cur2 = '';
+          for (var wi2 = 0; wi2 < words.length; wi2++) {
+            var test2 = cur2 ? cur2 + ' ' + words[wi2] : words[wi2];
+            if (ctx.measureText(test2).width > maxW && cur2) { lines2.push(cur2); cur2 = words[wi2]; }
+            else cur2 = test2;
           }
-
-          var maxCapW = starArea.w - 120;
-          var lines   = wrapFilmText(cap.text, maxCapW);
-          var lineH   = 28;
-          var capX    = starArea.w / 2;
-          // bottom-third: position near lower quarter of star area
-          var capBaseY = starArea.h * 0.82;
-
-          // dark text-shadow pass (drawn first, offset, for legibility)
-          ctx.shadowBlur  = 18;
-          ctx.shadowColor = 'rgba(0,0,0,0.95)';
-          ctx.globalAlpha = alpha * 0.92;
-          ctx.fillStyle   = 'rgba(235,226,208,0.96)';
-          for (var li = 0; li < lines.length; li++) {
-            ctx.fillText(lines[li], capX, capBaseY + li * lineH - (lines.length - 1) * lineH / 2);
-          }
-        } else {
-          // interactive mode: keep original pill style
-          ctx.font = '15px \'JetBrains Mono\', monospace';
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          var maxCapW2 = starArea.w - 40;
-          function wrapText(text, maxW) {
-            var words = text.split(' ');
-            var lines2 = [];
-            var cur2 = '';
-            for (var wi2 = 0; wi2 < words.length; wi2++) {
-              var test2 = cur2 ? cur2 + ' ' + words[wi2] : words[wi2];
-              if (ctx.measureText(test2).width > maxW && cur2) { lines2.push(cur2); cur2 = words[wi2]; }
-              else cur2 = test2;
-            }
-            if (cur2) lines2.push(cur2);
-            return lines2;
-          }
-          var lines3  = wrapText(cap.text, maxCapW2 - 24);
-          var lineH3  = 19;
-          var pillH   = lines3.length * lineH3 + 12;
-          var pillW   = 0;
-          for (var li3 = 0; li3 < lines3.length; li3++) {
-            var lw3 = ctx.measureText(lines3[li3]).width + 28;
-            if (lw3 > pillW) pillW = lw3;
-          }
-          var capX3  = starArea.w / 2;
-          var capY3  = Math.min(starArea.h * 0.82, starArea.h - 50);
-          var pillY3 = capY3 - pillH / 2;
-          ctx.globalAlpha = alpha * 0.88;
-          ctx.fillStyle   = 'rgba(7,9,26,0.82)';
-          ctx.beginPath();
-          ctx.roundRect(capX3 - pillW / 2, pillY3, pillW, pillH, 5);
-          ctx.fill();
-          ctx.fillStyle = 'rgba(226,221,212,0.92)';
-          for (var li4 = 0; li4 < lines3.length; li4++) {
-            ctx.fillText(lines3[li4], capX3, pillY3 + 6 + lineH3 * li4 + lineH3 / 2);
-          }
+          if (cur2) lines2.push(cur2);
+          return lines2;
+        }
+        var lines3  = wrapText(cap.text, maxCapW2 - 24);
+        var lineH3  = 19;
+        var pillH   = lines3.length * lineH3 + 12;
+        var pillW   = 0;
+        for (var li3 = 0; li3 < lines3.length; li3++) {
+          var lw3 = ctx.measureText(lines3[li3]).width + 28;
+          if (lw3 > pillW) pillW = lw3;
+        }
+        var capX3  = starArea.w / 2;
+        var capY3  = Math.min(starArea.h * 0.82, starArea.h - 50);
+        var pillY3 = capY3 - pillH / 2;
+        ctx.globalAlpha = alpha * 0.88;
+        ctx.fillStyle   = tint('bg', 0.82);
+        ctx.beginPath();
+        ctx.roundRect(capX3 - pillW / 2, pillY3, pillW, pillH, 5);
+        ctx.fill();
+        ctx.fillStyle = tint('text', 0.92);
+        for (var li4 = 0; li4 < lines3.length; li4++) {
+          ctx.fillText(lines3[li4], capX3, pillY3 + 6 + lineH3 * li4 + lineH3 / 2);
         }
 
         ctx.restore();
       }
     }
-
-    // ── film-mode: fade-in (0–2500ms) and end card (after 63.5s) ──
-    if (isFilm && filmFadeStartTime !== null) {
-      var filmElapsed = now - filmFadeStartTime;
-
-      // fade-in: black overlay dissolves to transparent over first 2.5s
-      if (filmElapsed < 2500) {
-        var fadeA = 1 - filmElapsed / 2500;
-        ctx.save();
-        ctx.globalAlpha = fadeA;
-        ctx.fillStyle = '#07091a';
-        ctx.fillRect(0, 0, cw, ch);
-        ctx.restore();
-      }
-
-      // end card: fades in at 17s, zoom-out is underway, system shrinking to dots
-      // overlay is semi-transparent so the live starfield shows through behind the credits
-      var EC_START = 17000, EC_FADE = 1400, EC_TEXT_DELAY = 600;
-      var ecAge = filmElapsed - EC_START;
-      if (ecAge > 0) {
-        // subtle dark scrim, legibility without blacking out the cosmos
-        var ecBgA = Math.min(1, ecAge / EC_FADE) * 0.42;
-        ctx.save();
-        ctx.globalAlpha = ecBgA;
-        ctx.fillStyle = '#07091a';
-        ctx.fillRect(0, 0, cw, ch);
-        ctx.restore();
-
-        var ecTextA = Math.max(0, Math.min(1, (ecAge - EC_TEXT_DELAY) / EC_FADE));
-        if (ecTextA > 0) {
-          ctx.save();
-          ctx.globalAlpha = ecTextA;
-          var ecX = cw / 2, ecY = ch * 0.44; // slightly above center
-          ctx.textAlign = 'center';
-          // text uses shadowBlur for readability over the live starfield
-          ctx.shadowBlur  = 24;
-          ctx.shadowColor = 'rgba(0,0,0,0.98)';
-
-          // amber accent line above title
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = 'rgba(196,162,88,0.55)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(ecX - 240, ecY - 72);
-          ctx.lineTo(ecX + 240, ecY - 72);
-          ctx.stroke();
-          ctx.shadowBlur = 24;
-
-          // object name, EB Garamond, large
-          ctx.font = '500 42px \'EB Garamond\', serif';
-          ctx.fillStyle = 'rgba(196,162,88,0.97)';
-          ctx.textBaseline = 'middle';
-          ctx.fillText('OGLE-LMC-CEP-1347', ecX, ecY - 42);
-
-          // subtitle
-          ctx.shadowBlur = 16;
-          ctx.font = '12px \'JetBrains Mono\', monospace';
-          ctx.fillStyle = 'rgba(226,221,212,0.65)';
-          ctx.letterSpacing = '0.08em';
-          ctx.fillText('Classical Cepheid  \u00B7  double-lined spectroscopic binary  \u00B7  LMC', ecX, ecY - 8);
-
-          // divider
-          ctx.shadowBlur = 0;
-          ctx.strokeStyle = 'rgba(255,255,255,0.12)';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.moveTo(ecX - 240, ecY + 14);
-          ctx.lineTo(ecX + 240, ecY + 14);
-          ctx.stroke();
-          ctx.shadowBlur = 16;
-
-          // citations
-          ctx.font = '11px \'JetBrains Mono\', monospace';
-          ctx.fillStyle = 'rgba(226,221,212,0.60)';
-          ctx.fillText('Espinoza-Arancibia & Pilecki 2025, ApJ 981 L35', ecX, ecY + 36);
-          ctx.fillText('Pilecki et al. 2022, ApJ 940 L48  \u00B7  OGLE-IV photometry', ecX, ecY + 54);
-
-          // author line
-          ctx.font = '11px \'JetBrains Mono\', monospace';
-          ctx.fillStyle = 'rgba(196,162,88,0.80)';
-          ctx.fillText('Simulation by H. Zimmerman  \u00B7  henryzimmerman.net', ecX, ecY + 96);
-
-          ctx.restore();
-        }
-      }
-    }
-
-    // film-mode vignette: drawn last so it sits over everything including plots and captions
-    if (isFilm) drawVignette(cw, ch);
 
     if (!paused && !offscreen) { requestAnimationFrame(animate); }
     else { loopRunning = false; } // self-stop: resumes via kick() on play / re-entry
@@ -1971,9 +1563,9 @@
     });
     var btn = document.getElementById('btn-' + mode);
     if (btn) {
-      btn.style.background = 'rgba(196,162,88,0.18)';
+      btn.style.background = tint('gold', 0.18);
       btn.style.color = '#c4a258';
-      btn.style.boxShadow = 'inset 0 0 0 1px rgba(196,162,88,0.45)';
+      btn.style.boxShadow = 'inset 0 0 0 1px ' + tint('gold', 0.45);
       btn.setAttribute('aria-pressed', 'true');
     }
     syncPlaybackUI();
@@ -1992,9 +1584,9 @@
       var el = document.getElementById(pair[0]);
       if (!el) return;
       var active = speed === pair[1];
-      el.style.background = active ? 'rgba(196,162,88,0.18)' : 'transparent';
+      el.style.background = active ? tint('gold', 0.18) : 'transparent';
       el.style.color = active ? '#c4a258' : 'rgba(255,255,255,0.52)';
-      el.style.boxShadow = active ? 'inset 0 0 0 1px rgba(196,162,88,0.45)' : 'none';
+      el.style.boxShadow = active ? 'inset 0 0 0 1px ' + tint('gold', 0.45) : 'none';
       el.setAttribute('aria-pressed', active ? 'true' : 'false');
     });
   }
@@ -2125,14 +1717,7 @@
       window.addEventListener('resize', resize);
       if (window.ResizeObserver) new ResizeObserver(function() { resize(); }).observe(simCanvas);
       resize();
-      if (document.documentElement.classList.contains('film-mode')) {
-        // film mode is an explicit cinematic experience, always plays, ignores reduced-motion default
-        paused = false;
-        setMode('pulsation');
-        filmCurrentMode = 'pulsation';
-      } else {
-        setMode('orbital');
-      }
+      window.setMode('orbital');
 
       // #3 off-screen pause: stop the physics loop while the canvas is out of view
       // (e.g. reading the parameter tables / references below it), resume on return.

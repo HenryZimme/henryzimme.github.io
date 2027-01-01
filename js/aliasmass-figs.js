@@ -20,9 +20,9 @@ const text = (p, x, y, s, a = {}) => { const t = el('text', { x, y, ...a }, p); 
 const size = (svg, w, h) => { svg.setAttribute('width', w); svg.setAttribute('height', h); svg.setAttribute('viewBox', `0 0 ${w} ${h}`); svg.replaceChildren(); };
 const widthOf = n => Math.max(260, Math.floor(n.getBoundingClientRect().width || n.parentElement.clientWidth));
 function setPressed(btn, on) {
-  btn.style.background = on ? 'rgba(196,162,88,0.18)' : 'transparent';
+  btn.style.background = on ? tint('gold', 0.18) : 'transparent';
   btn.style.color = on ? '#c4a258' : 'rgba(255,255,255,0.52)';
-  btn.style.boxShadow = on ? 'inset 0 0 0 1px rgba(196,162,88,0.45)' : 'none';
+  btn.style.boxShadow = on ? 'inset 0 0 0 1px ' + tint('gold', 0.45) : 'none';
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 const pills = (sel, attr, val) => document.querySelectorAll(sel).forEach(b => setPressed(b, b.dataset[attr] === String(val)));
@@ -86,8 +86,8 @@ function drawTrade() {
   text(ax, L + W, h - 4, 'Held-out alias rate, P < 4.4 h', { class: 'tk', 'text-anchor': 'end' });
   text(ax, L + 4, T + 10, 'P ≥ 4.4 h', { class: 'tk' });
   text(ax, 0, 11, `N = ${m4.N}, 10,000 random cadences`, { class: 'lg', fill: COL.text });
-  legend(ax, w, 11, [['■ Uniform', COL.red], ['◆ Log', COL.blue], ['● Designed', COL.green], ['— Front', 'rgba(226,221,212,.8)']]);
-  el('path', { d: c.front.map((i, k) => (k ? 'L' : 'M') + xs(c.lo[i]).toFixed(1) + ',' + ys(c.hi[i]).toFixed(1)).join(''), fill: 'none', stroke: 'rgba(226,221,212,.8)', 'stroke-width': 1 }, ax);
+  legend(ax, w, 11, [['■ Uniform', COL.red], ['◆ Log', COL.blue], ['● Designed', COL.green], ['— Front', tint('text', 0.8)]]);
+  el('path', { d: c.front.map((i, k) => (k ? 'L' : 'M') + xs(c.lo[i]).toFixed(1) + ',' + ys(c.hi[i]).toFixed(1)).join(''), fill: 'none', stroke: tint('text', 0.8), 'stroke-width': 1 }, ax);
   const [ux, uy] = c.named.uniform, [lx, ly] = c.named.log, [dx, dy] = c.named.design;
   el('rect', { x: xs(ux) - 5, y: ys(uy) - 5, width: 10, height: 10, fill: COL.red }, ax);
   el('path', { d: `M${xs(lx)},${ys(ly) - 7}l6,7l-6,7l-6,-7z`, fill: COL.blue }, ax);
@@ -146,7 +146,7 @@ function drawHalf() {
   const x0 = -22, x1 = 14, xs = x => L + (Math.max(x0, Math.min(x1, x)) - x0) / (x1 - x0) * W, ys = v => T + H - v * H;
   const rho = spearman(m6.pts.map(p => p.x), m6.pts.map(p => p.y));
   text(svg, 0, 11, `P ≥ 4.4 h, n = ${m6.pts.length}, ρ = ${minus(rho.toFixed(2))}`, { class: 'lg', fill: COL.text });
-  legend(svg, w, 11, [['● ≥ 0.4 mag', 'rgba(226,221,212,.75)'], ['○ < 0.4 mag', 'rgba(226,221,212,.75)'], ['— Median', COL.blue]]);
+  legend(svg, w, 11, [['● ≥ 0.4 mag', tint('text', 0.75)], ['○ < 0.4 mag', tint('text', 0.75)], ['— Median', COL.blue]]);
   el('line', { x1: L, x2: L + W, y1: T + H, y2: T + H, stroke: 'rgba(255,255,255,.18)' }, svg);
   el('line', { x1: xs(0), x2: xs(0), y1: T, y2: T + H, stroke: 'rgba(255,255,255,.25)', 'stroke-dasharray': '2 3' }, svg);
   for (let x = -20; x <= 10; x += 10) text(svg, xs(x), h - 14, minus(x), { class: 'tk', 'text-anchor': 'middle' });
@@ -158,7 +158,7 @@ function drawHalf() {
   el('path', { d, fill: 'none', stroke: COL.blue, 'stroke-width': 1.6 }, svg);
   m6.pts.forEach(p => {
     const big = p.m.amp >= 0.4, on = m6.sel === p.m.id;
-    el('circle', { cx: xs(p.x), cy: ys(p.y), r: on ? 5.5 : 3.2, fill: big ? (on ? COL.gold : 'rgba(226,221,212,.75)') : 'none', stroke: on ? COL.gold : 'rgba(226,221,212,.75)', 'stroke-width': 1 }, svg);
+    el('circle', { cx: xs(p.x), cy: ys(p.y), r: on ? 5.5 : 3.2, fill: big ? (on ? COL.gold : tint('text', 0.75)) : 'none', stroke: on ? COL.gold : tint('text', 0.75), 'stroke-width': 1 }, svg);
   });
   m6.geom = { xs, ys };
   const p = m6.pts.find(q => q.m.id === m6.sel) || m6.pts[0];
@@ -252,7 +252,7 @@ function drawMech() {
   [3, 4.4, 6].forEach(P => { const y = yOfP(P); el('line', { x1: L - 4, x2: L, y1: y, y2: y, stroke: 'rgba(255,255,255,.3)' }, ax); text(ax, L - 7, y + 3, String(P), { class: 'tk', 'text-anchor': 'end' }); });
   const ysp = yOfP(P_SPLIT); el('line', { x1: L, x2: L + W, y1: ysp, y2: ysp, stroke: 'rgba(255,255,255,.25)', 'stroke-dasharray': '2 3' }, ax);
   text(ax, 0, 11, 'True P (h)', { class: 'tk' });
-  legend(ax, w, 11, [['■ True period', `rgb(${RGB.true})`], ['■ P/2', `rgb(${RGB.half})`], ['■ Reflection', `rgb(${RGB.refl})`], ['■ Elsewhere', 'rgba(226,221,212,.55)']]);
+  legend(ax, w, 11, [['■ True period', `rgb(${RGB.true})`], ['■ P/2', `rgb(${RGB.half})`], ['■ Reflection', `rgb(${RGB.refl})`], ['■ Elsewhere', tint('text', 0.55)]]);
   m7.geom = { L, T, W, rowH, n, lp0, lp1 };
   for (const k of ['true', 'half', 'refl', 'else']) document.getElementById('sh-' + k).textContent = share[k].toFixed(2);
   drawWindow();
@@ -355,8 +355,8 @@ function drawDrop() {
   text(bs, L + 4, T + 2, 'Points', { class: 'tk' });
   d.pos_time.forEach((hr, k) => {
     const on = k === m11.pick, g = el('g', { class: 'bar' }, bs);
-    d.winners.forEach(wn => el('line', { x1: bx(hr) - 9, x2: bx(hr) + 9, y1: by(wn.delta[k]), y2: by(wn.delta[k]), stroke: 'rgba(226,221,212,.22)' }, g));
-    el('rect', { x: bx(hr) - 5, y: by(d.delta[k]), width: 10, height: T + H - by(d.delta[k]), fill: on ? COL.red : 'rgba(226,221,212,.55)' }, g);
+    d.winners.forEach(wn => el('line', { x1: bx(hr) - 9, x2: bx(hr) + 9, y1: by(wn.delta[k]), y2: by(wn.delta[k]), stroke: tint('text', 0.22) }, g));
+    el('rect', { x: bx(hr) - 5, y: by(d.delta[k]), width: 10, height: T + H - by(d.delta[k]), fill: on ? COL.red : tint('text', 0.55) }, g);
     el('line', { x1: bx(hr), x2: bx(hr), y1: by(d.delta[k] - d.se[k]), y2: by(d.delta[k] + d.se[k]), stroke: on ? COL.red : COL.text, 'stroke-width': 1.2 }, g);
     el('rect', { x: bx(hr) - 11, y: T, width: 22, height: H, fill: 'transparent' }, g);
     g.addEventListener('click', () => { m11.pick = m11.pick === k ? null : k; drawDrop(); });
@@ -386,7 +386,7 @@ function drawNoise() {
   size(svg, w, h);
   const s0 = S[0] - 0.2, s1 = S[S.length - 1] + 0.2, xs = s => L + (s - s0) / (s1 - s0) * W, ys = v => T + H - v * H;
   text(svg, 0, 11, `N = ${m12.N}, ${m12.band.replace('>=', ' ≥ ').replace('<', ' < ')} h`, { class: 'lg', fill: COL.text });
-  legend(svg, w, 11, [...CADS().map(([, c, n]) => ['● ' + n, c]), ['▮ Random', 'rgba(226,221,212,.5)']]);
+  legend(svg, w, 11, [...CADS().map(([, c, n]) => ['● ' + n, c]), ['▮ Random', tint('text', 0.5)]]);
   el('line', { x1: L, x2: L + W, y1: T + H, y2: T + H, stroke: 'rgba(255,255,255,.18)' }, svg);
   [0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5].forEach(v => text(svg, xs(Math.log2(v)), T + H + 13, String(v), { class: 'tk', 'text-anchor': 'middle' }));
   text(svg, L + W, h - 2, 'σ (mag)', { class: 'tk', 'text-anchor': 'end' });
@@ -394,7 +394,7 @@ function drawNoise() {
   text(svg, L + 4, T + 8, 'Held-out alias rate', { class: 'tk' });
   // random band
   const band = S.map((s, i) => `${xs(s).toFixed(1)},${ys(e.random.q90[i]).toFixed(1)}`).concat(S.slice().reverse().map((s, j) => `${xs(s).toFixed(1)},${ys(e.random.q10[S.length - 1 - j]).toFixed(1)}`));
-  el('polygon', { points: band.join(' '), fill: 'rgba(226,221,212,.12)' }, svg);
+  el('polygon', { points: band.join(' '), fill: tint('text', 0.12) }, svg);
   el('line', { x1: xs(Math.log2(SIGMA_PAPER)), x2: xs(Math.log2(SIGMA_PAPER)), y1: T, y2: T + H, stroke: 'rgba(255,255,255,.3)', 'stroke-dasharray': '2 3' }, svg);
   for (const [k, c] of CADS()) {
     const q = e[k]; let d = '';

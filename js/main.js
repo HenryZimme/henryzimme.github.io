@@ -66,9 +66,9 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { close_moda
 // featured research objects, open modal on click, pulse gold on canvas
 const featured_objects = [
   {
+    key: "cep1347",
     name: "OGLE-LMC-CEP-1347 | v = 17.08",
-    ra_deg: 83.625,
-    dec_deg: -69.27,
+    ...FIXED_SKY.cep1347,
     fov_deg: 3.0, // LMC field, wide enough to show context
     simbad_id: "OGLE+LMC+CEP+1347",
     card_url: "#card-cep1347",
@@ -77,9 +77,9 @@ const featured_objects = [
     writeup: "My primary research target. I analyzed six years of OGLE photometry for this double-overtone binary Cepheid in the LMC, built a pipeline to isolate residual signals, and found that a candidate rotational signature consistent with merger spindown was a 1/yr sampling alias of the ground-based cadence. I am now Co-Investigator and primary author of the Science Justification for a VLT/ESPRESSO proposal with Dr. Bogumił Pilecki to test the merger scenario through chemical abundances."
   },
   {
+    key: "usgr",
     name: "U Sagittarii | v = 6.68",
-    ra_deg: 277.972,
-    dec_deg: -19.125,
+    ...FIXED_SKY.usgr,
     fov_deg: 0.5, // tight on M25 cluster
     simbad_id: "U+Sgr",
     card_url: "#card-usgr",
@@ -88,6 +88,7 @@ const featured_objects = [
     writeup: "My first independent research target. U Sgr sits inside the open cluster  M25, which made it a good starting point: bright enough to work with a modest telescope, and with enough nearby cluster stars to build a reliable differential photometry reference frame. I did not expect how cleanly dust extinction would separate the V-band error from the I-band."
   },
   {
+    key: "cindygraber",
     name: "7605 Cindygraber | v = 16.0",
     elements: { a: 3.152935273, e: 0.070762817, i: 25.916120, Om: 311.442317, w: 273.796908, M: 304.890636 }, // JPL SBDB
     catalog_url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=7605&view=VOP",
@@ -98,6 +99,7 @@ const featured_objects = [
     writeup: "7605 Cindygraber had no confirmed synodic rotation period. I picked it partly for that reason: it's a bright, high-lattitude asteroid measurable with modest aperture if you get the cadence right. The asteroid's near-12-hour period meant that a single site campaigns would fail on it, which is why the scheduler I built mattered as much as the telescope time. The marker tracks a 2-body propagation of its JPL SBDB elements to today; the magnitude is indicative."
   },
   {
+    key: "bunting",
     name: "19243 Bunting | v = 15.9",
     elements: { a: 2.330469134, e: 0.243232989, i: 23.742289, Om: 5.944379, w: 59.756137, M: 72.849421 }, // JPL SBDB
     catalog_url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=19243&view=VOP",
@@ -107,6 +109,7 @@ const featured_objects = [
     writeup: "19243 Bunting has no confirmed synodic rotation period. We determined it through R-band photometry at Phillips Academy Observatory, trading off telescope time with my parallel campaign on 7605 Cindygraber. Our submission to the Minor Planet Bulletin is currently in preparation. The marker tracks a 2-body propagation of its JPL SBDB elements to today; the magnitude is indicative."
   },
   {
+    key: "an1991",
     name: "5745 1991 AN | V \u2248 17.9",
     elements: { a: 2.191005291, e: 0.159108252, i: 4.882328, Om: 23.168426, w: 28.441990, M: 16.408352 }, // JPL SBDB
     catalog_url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=5745&view=VOP",
@@ -117,9 +120,12 @@ const featured_objects = [
   }
 ];
 
-// single source of truth for featured object colors, indexed parallel to featured_objects.
-// used in build_featured_only / build_stars_staged (canvas markers), draw_canvas_legend, and legend_items.
-const FEATURED_COLORS = ['#c4a258', '#8ab8ff', '#5ecfbf', '#b07ecf', '#d4693a'];
+// each object's color is --sky-<key>, set in index.html and shared with its research card
+const root_style = getComputedStyle(document.documentElement);
+for (const obj of featured_objects) obj.color = root_style.getPropertyValue('--sky-' + obj.key).trim();
+
+// the phone layout, at the same width as the stylesheets
+const PHONE_MQ = window.matchMedia('(max-width: 740px)');
 
 // rendering state
 let star_data = [];
@@ -277,9 +283,9 @@ function build_featured_only() {
       cos_phase: Math.cos(f_phase),
       featured: true,
       obj_data: obj,
-      color: FEATURED_COLORS[fi] || FEATURED_COLORS[0],
-      rgba_glow0: hex_to_rgba(FEATURED_COLORS[fi] || FEATURED_COLORS[0], 1),
-      rgba_full:  hex_to_rgba(FEATURED_COLORS[fi] || FEATURED_COLORS[0], 1)
+      color: obj.color,
+      rgba_glow0: hex_to_rgba(obj.color, 1),
+      rgba_full:  hex_to_rgba(obj.color, 1)
     });
   }
   featured_stars  = star_data.slice(); // all entries are featured at this point
@@ -368,15 +374,6 @@ function build_named(named) {
   if (!twinkle_active && hero_visible && !raf_id) raf_id = requestAnimationFrame(draw);
 }
 
-function build_bg(bg) {
-  // bg is already sorted brightest-first by the split script
-  _add_entries(bg);
-  rebuild_indexes();
-  pick_hint_target(); // revalidate now that full star field is present
-  // static phase: full catalog now loaded, paint one frame
-  if (!twinkle_active && hero_visible && !raf_id) raf_id = requestAnimationFrame(draw);
-}
-
 // Binary chunked loader for stars_bg.bin.
 // Format:
 //   [0-3]  magic 'STBG'
@@ -442,7 +439,7 @@ async function load_bg_binary(resp) {
     const batch_count = Math.min(CHUNK_STARS, remaining);
     await read_until(offset + batch_count * RECORD_BYTES);
 
-    // Build entries array from raw bytes, feeding into the same _add_entries pipeline.
+    // Build entries array from raw bytes, for _add_entries.
     const view    = new DataView(buf.buffer, buf.byteOffset + offset);
     const entries = new Array(batch_count);
     for (let i = 0; i < batch_count; i++) {
@@ -671,15 +668,7 @@ function draw_orbit_tail(s) {
   }
 }
 
-// pre-computed legend items, built once, not every frame
-const legend_items = featured_objects.map((obj, i) => ({
-  label: obj.name,
-  color: FEATURED_COLORS[i] || FEATURED_COLORS[0]
-}));
-let legend_col_w = 0; // measured once after font loads
-
 function draw_canvas_legend() {
-  const items = legend_items;
   ctx.save();
   ctx.font = '500 10px "JetBrains Mono", monospace'; // 500: a weight every page actually loads (was 600 — synthesized)
   ctx.textBaseline = 'middle';
@@ -693,7 +682,7 @@ function draw_canvas_legend() {
   if (hint_alpha > 0 && hint_target) {
     const s = hint_target;
     const sx = s.x, sy = s.y;
-    const is_mobile = cssW <= 740;
+    const is_mobile = PHONE_MQ.matches;
 
     // scale everything for mobile vs desktop
     const font_name  = is_mobile ? '500 13px "JetBrains Mono", monospace' : '500 12px "JetBrains Mono", monospace';
@@ -728,13 +717,13 @@ function draw_canvas_legend() {
     ctx.textBaseline = 'middle';
 
     // backdrop pill, slightly more opaque for visibility
-    ctx.fillStyle = 'rgba(7,9,26,0.72)';
+    ctx.fillStyle = tint('bg', 0.72);
     ctx.beginPath();
     ctx.roundRect(lx - label_w / 2, ly - label_h / 2, label_w, label_h, 5);
     ctx.fill();
 
     // thin border on pill for extra definition
-    ctx.strokeStyle = 'rgba(196,162,88,0.22)';
+    ctx.strokeStyle = tint('gold', 0.22);
     ctx.lineWidth = 0.75;
     ctx.stroke();
 
@@ -745,14 +734,14 @@ function draw_canvas_legend() {
 
     // subtitle
     ctx.font = font_sub;
-    ctx.fillStyle = 'rgba(226,221,212,0.92)';
+    ctx.fillStyle = tint('text', 0.92);
     ctx.fillText(is_mobile ? 'tap to explore' : 'click to explore', lx, ly + 9);
 
     // arrow shaft
     ctx.beginPath();
     ctx.moveTo(tail_x, tail_y);
     ctx.lineTo(tip_x, tip_y);
-    ctx.strokeStyle = 'rgba(196,162,88,0.88)';
+    ctx.strokeStyle = tint('gold', 0.88);
     ctx.lineWidth = shaft_w;
     ctx.stroke();
 
@@ -762,7 +751,7 @@ function draw_canvas_legend() {
     ctx.lineTo(tip_x - ah * Math.cos(angle - 0.42), tip_y - ah * Math.sin(angle - 0.42));
     ctx.moveTo(tip_x, tip_y);
     ctx.lineTo(tip_x - ah * Math.cos(angle + 0.42), tip_y - ah * Math.sin(angle + 0.42));
-    ctx.strokeStyle = 'rgba(196,162,88,1.0)';
+    ctx.strokeStyle = tint('gold', 1);
     ctx.lineWidth = head_w;
     ctx.stroke();
 
@@ -1218,7 +1207,6 @@ document.addEventListener('click', (e) => {
 
 function on_resize() {
   size_canvas();
-  legend_col_w = 0; // remeasure legend on next draw
   reproject();
   build_named_grad_cache(); // star positions changed, rebuild gradient cache
   refresh_hero_cache(); // re-measure after layout change
@@ -1453,7 +1441,7 @@ document.querySelectorAll('.book-spine').forEach(spine => {
   });
 
   function layout_shelves(cached_inner_w) {
-    const is_mobile = window.innerWidth <= 740;
+    const is_mobile = PHONE_MQ.matches;
     const w_col = is_mobile ? 40 : 46;
     const w_exp = is_mobile ? 150 : 172;
     const gap = 5;
@@ -1565,11 +1553,13 @@ mobile_nav.addEventListener('click', (e) => e.stopPropagation());
 mobile_nav.addEventListener('touchstart', (e) => e.stopPropagation(), { passive: true });
 mobile_nav.querySelectorAll('.mobile-link').forEach(a => {
   a.addEventListener('click', () => {
-    mobile_nav.classList.remove('open');
-    hamburger_btn.classList.remove('open');
-    document.body.style.overflow = '';
-    canvas.style.pointerEvents = 'auto';
+    if (mobile_nav.classList.contains('open')) toggle_mobile_nav();
   });
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !mobile_nav.classList.contains('open')) return;
+  toggle_mobile_nav();
+  hamburger_btn.focus();
 });
 
 // -- back to top --
@@ -1578,9 +1568,8 @@ const back_to_top_btn = document.getElementById('back-to-top');
 (function () {
   const shelf = document.getElementById('bookshelf');
   if (!shelf || !back_to_top_btn || !('IntersectionObserver' in window)) return;
-  const mobile_mq = window.matchMedia('(max-width: 740px)');
   const shelf_io = new IntersectionObserver((entries) => {
-    if (!mobile_mq.matches) return;
+    if (!PHONE_MQ.matches) return;
     back_to_top_btn.classList.toggle('bt-hidden', entries[0].isIntersecting);
   }, { threshold: 0.12 });
   shelf_io.observe(shelf);
@@ -1611,7 +1600,7 @@ let hint_target = null; // set once in pick_hint_target after catalog loads
 // (right 220px, bottom 38% of height).
 function pick_hint_target() {
   if (!featured_stars.length) { hint_target = null; return; }
-  const is_mobile = cssW <= 740;
+  const is_mobile = PHONE_MQ.matches;
   const label_w = is_mobile ? 138 : 124;
   const label_h = is_mobile ? 40  : 36;
   const offset  = is_mobile ? 100 : 92;
@@ -1663,7 +1652,7 @@ setTimeout(() => {
 }, 1200);
 
 // shared contact address
-const CONTACT_EMAIL = ['henr', 'y', '@henryzimmerman.net'].join(''); // 3mAiI 0bfusciati0n
+const CONTACT_EMAIL = ['henry.s.', 'zimmerman', '@gm', 'ail.com'].join(''); // 3mAiI 0bfusciati0n
 
 (function() {
   const el = document.getElementById('contact-email');
@@ -1695,11 +1684,10 @@ document.querySelectorAll('.card-toggle').forEach(function(btn) {
 });
 
 // on-load hash routing for direct research card links (e.g. henryzimmerman.net/#card-cep1347)
-const card_ids = ['card-cep1347', 'card-cindygraber', 'card-usgr', 'card-aliasmass', 'card-astcadence'];
 const hash_target = window.location.hash.slice(1); // strip leading #
-if (card_ids.includes(hash_target)) {
-  const card_el = document.getElementById(hash_target);
-  if (card_el) {
+{
+  const card_el = hash_target && document.getElementById(hash_target);
+  if (card_el && card_el.classList.contains('research-card')) {
     // slight delay so page layout is stable before scrolling
     setTimeout(() => {
       card_el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1798,7 +1786,6 @@ if (footnote_toggle && footnote_body) {
   const LS_FOUND = 'trailFound';
   // phones: the trail stays a favicon in the corner; it opens only when tapped
   // (or once, when the last word is found) so it never covers the text being read
-  function isPhone() { return window.matchMedia('(max-width: 740px)').matches; }
   function flash() {
     card.classList.remove('trail-flash');
     void card.offsetWidth; // restart the animation
@@ -1842,7 +1829,7 @@ if (footnote_toggle && footnote_body) {
 
   function render() {
     if (active) {
-      if (!isPhone() || found.length === TOTAL) { card.classList.remove('trail-collapsed'); scheduleCollapse(); }
+      if (!PHONE_MQ.matches || found.length === TOTAL) { card.classList.remove('trail-collapsed'); scheduleCollapse(); }
       else if (card.classList.contains('trail-collapsed')) flash();
     }
     nEl.textContent = found.length;
@@ -1899,7 +1886,7 @@ if (footnote_toggle && footnote_body) {
   function onWordClick(e) {
     e.preventDefault();
     e.stopPropagation(); // don't let the click reach parent handlers (e.g. writing-row navigation)
-    if (!active) showCard(!isPhone());
+    if (!active) showCard(!PHONE_MQ.matches);
     // visitor has engaged with the trail at least once: from now on the
     // collapsed grip may persist on mobile (see deferred.css tier 0.2)
     card.dataset.engaged = '1';
@@ -1942,9 +1929,8 @@ if (footnote_toggle && footnote_body) {
   // mobile: the fixed card overlaps content while reading, so fade it out during
   // scroll and fade it back once scrolling stops (idle).
   var _scrollHideTimer = null;
-  var _mobileMQ = window.matchMedia('(max-width: 740px)');
   window.addEventListener('scroll', function () {
-    if (!_mobileMQ.matches || !card.classList.contains('trail-card-visible')) return;
+    if (!PHONE_MQ.matches || !card.classList.contains('trail-card-visible')) return;
     card.classList.add('trail-scroll-hidden');
     clearTimeout(_scrollHideTimer);
     _scrollHideTimer = setTimeout(function () {
@@ -2040,13 +2026,12 @@ init();
   }
 
   // build pills from the featured_objects list (single source of truth)
-  featured_objects.forEach((o, i) => {
-    const color = FEATURED_COLORS[i] || FEATURED_COLORS[0];
+  featured_objects.forEach(o => {
     const short = (o.name || '').split(' | ')[0].trim();
     const pill  = document.createElement('button');
     pill.className = 'legend-pill';
     pill.type = 'button';
-    pill.style.setProperty('--c', color);
+    pill.style.setProperty('--c', o.color);
     pill.addEventListener('click', () => open_modal(o));
     pill.innerHTML = '<span class="legend-dot"></span><span>' + short + '</span>' +
       (o.has_sim ? '<span class="legend-sim">Sim</span>' : '');

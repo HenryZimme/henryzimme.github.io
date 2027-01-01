@@ -21,16 +21,16 @@
   <meta name="twitter:image" content="https://www.henryzimmerman.net/assets/og/astcadence-aas248.jpg">
   <link rel="canonical" href="https://www.henryzimmerman.net/astcadence-aas248">
   <meta name="theme-color" content="#07091a">
-  <link rel="icon" href="https://www.henryzimmerman.net/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/eb-garamond-latin-400-normal.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/eb-garamond-latin-400-italic.woff2">
-  <link rel="stylesheet" href="/css/fonts.css?v=82">
+  <link rel="stylesheet" href="/css/fonts.css?v=84">
   <!-- shared chrome (tokens, nav, skip link, focus ring, back-to-top) comes from
        subpages.css; the style block below keeps only app-specific layout -->
-  <link rel="stylesheet" href="/css/subpages.css?v=82">
+  <link rel="stylesheet" href="/css/subpages.css?v=84">
   <link rel="stylesheet" href="/assets/katex/katex.min.css">
   <link rel="stylesheet" href="/assets/katex/math.css">
-  <link rel="stylesheet" href="/css/astcadence-aas248.css?v=82">
+  <link rel="stylesheet" href="/css/astcadence-aas248.css?v=84">
   <script type="application/ld+json">
 {
     "@context": "https://schema.org",
@@ -71,8 +71,8 @@
 
   <nav aria-label="Primary">
     <a href="/" class="nav-name">Henry Zimmerman</a>
-    <nav aria-label="Page sections" id="section-nav" hidden>
-      <a href="#sim-section" data-section="sim-section">Sandbox</a>
+    <nav aria-label="Page sections" id="section-nav" data-head="sim-section" hidden>
+      <a href="#main" data-section="sim-section">Sandbox</a>
       <a href="#sec-corpus" data-section="sec-corpus">Corpus</a>
       <a href="#sec-methods" data-section="sec-methods">Methods</a>
       <a href="#sec-references" data-section="sec-references">References</a>
@@ -249,8 +249,10 @@
 
   <button id="back-to-top" aria-label="Back to top">↑</button>
 
-<script src="/js/astcadence-aas248.js?v=82"></script>
-  <script src="/js/writing-nav.js?v=82" defer></script>
+<script src="/js/theme.js?v=84"></script>
+<script src="/js/astcadence-aas248.js?v=84"></script>
+  <script src="/js/writing-nav.js?v=84" defer></script>
+  <script src="/js/section-nav.js?v=84" defer></script>
   <script defer src="/assets/katex/katex.min.js"></script>
   <script defer src="/assets/katex/auto-render.min.js"></script>
   <script defer src="/assets/katex/math.js" data-resolve="#explanation"></script>

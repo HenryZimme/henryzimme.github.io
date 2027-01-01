@@ -49,21 +49,6 @@ html { scroll-behavior: smooth; }
 }
 
 /* mode guide */
-.mode-item {
-  display: flex;
-  gap: 20px;
-  padding: 16px 0;
-  border-bottom: 1px solid rgba(196,162,88,0.08);
-}
-.mode-item:first-child { border-top: 1px solid rgba(196,162,88,0.08); }
-.mode-label {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 11px;
-  color: var(--gold);
-  width: 90px;
-  flex-shrink: 0;
-  padding-top: 3px;
-}
 .mode-desc {
   font-family: 'EB Garamond', serif;
   font-size: 17px;
@@ -71,42 +56,6 @@ html { scroll-behavior: smooth; }
   line-height: 1.72;
   margin-bottom: 24px;
 }
-
-/* ── film mode ── */
-html.film-mode body        { overflow: hidden; cursor: none; }
-html.film-mode *           { cursor: none !important; }
-html.film-mode nav         { display: none !important; }
-html.film-mode #hud-table  { top: 20px; }
-html.film-mode #explanation { display: none !important; }
-html.film-mode #back-to-top { display: none !important; }
-html.film-mode #sim-info   { display: none !important; }
-html.film-mode #sim-dock   { display: none !important; }
-html.film-mode #cepheid-sim {
-  height: 100vh; width: 100vw; margin: 0;
-  position: fixed; top: 0; left: 0;
-}
-html.film-mode #hud-plot-container { height: 40vh; bottom: 0; left: 0; transform: none; width: 100%; max-width: none; background: none; border: none; }
-html.film-mode #sim-preview { display: none !important; }
-
-#film-watermark {
-  display: none; position: fixed;
-  bottom: 12px; right: 18px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  color: rgba(255,255,255,0.18);
-  z-index: 50; pointer-events: none; user-select: none;
-}
-html.film-mode #film-watermark { display: block; }
-
-#film-diag {
-  display: none; position: fixed;
-  top: 14px; right: 18px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  color: rgba(196,162,88,0.40);
-  z-index: 300; pointer-events: none;
-}
-html.film-mode #film-diag { display: none; }
 
 /* ── mobile (page-specific only; subpages.css handles nav/footer/resp) ── */
 @media (max-width: 740px) {
@@ -118,7 +67,6 @@ html.film-mode #film-diag { display: none; }
 
 /* ── print: hide sim chrome (subpages.css handles the rest) ── */
 @media print {
-  #cepheid-sim, .modal-overlay,
-  #film-watermark, #film-diag { display: none !important; }
+  #cepheid-sim { display: none !important; }
 }
 

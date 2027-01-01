@@ -22,7 +22,7 @@ const TEXT = {
 };
 const tx = (k, v = {}) => TEXT[k].replace(/\{(\w+)\}/g, (_, n) => v[n]);
 
-const F = freqGrid(), F_PLOT = freqGrid(600), F_FIT = freqGrid(1000);
+const F = freqGrid(), F_PLOT = freqGrid(600);
 const STEP_HR = 5 / 60, PAGE_HR = 30 / 60;
 const NS = [8, 9, 10, 11, 12];
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -31,7 +31,7 @@ const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(
 const COL = {};
 function readColours() {
   Object.assign(COL, { red: cssVar('--red') || '#fca5a5', green: cssVar('--green') || '#86efac', blue: cssVar('--blue') || '#78a5d2',
-    gold: cssVar('--gold') || '#c4a258', text: cssVar('--text') || '#e2ddd4', random: 'rgba(226,221,212,.5)' });
+    gold: cssVar('--gold') || '#c4a258', text: cssVar('--text') || '#e2ddd4', random: tint('text', 0.5) });
 }
 const seriesColour = preset => preset === 'uniform' ? COL.red : preset === 'log' ? COL.blue : COL.green;
 
@@ -83,9 +83,9 @@ function legend(svg, w, title, keys) {
 
 /** pressed state of .btn-mode, same inline values as js/cepheid-engine.js. */
 function setPressed(btn, on) {
-  btn.style.background = on ? 'rgba(196,162,88,0.18)' : 'transparent';
+  btn.style.background = on ? tint('gold', 0.18) : 'transparent';
   btn.style.color = on ? '#c4a258' : 'rgba(255,255,255,0.52)';
-  btn.style.boxShadow = on ? 'inset 0 0 0 1px rgba(196,162,88,0.45)' : 'none';
+  btn.style.boxShadow = on ? 'inset 0 0 0 1px ' + tint('gold', 0.45) : 'none';
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
 }
 

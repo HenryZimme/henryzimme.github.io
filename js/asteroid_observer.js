@@ -1,17 +1,33 @@
-/* ============================================================================
-   asteroid_engine.html v8
-   canvas + requestAnimationFrame visualization of heliocentric asteroid orbit.
-   reads ASTEROID_DATA (json injected by asteroid_sim_v8.py).
-   ============================================================================ */
-(function () {
+/* heliocentric view of 7605 Cindygraber on a canvas: orbit, rotational phase, observability.
+   positions come from data/cindygraber_orbit.json; time and phase are computed from the frame number. */
+fetch('/data/cindygraber_orbit.json')
+  .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+  .then(start)
+  .catch(function (err) {
+    console.error('orbit data:', err);
+    document.getElementById('header-title').textContent = 'The orbit data did not load. Reload the page to try again.';
+  });
+
+function start(meta) {
   'use strict';
 
   // ---
-  let meta    = ASTEROID_DATA.meta;
-  let frm     = ASTEROID_DATA.frames;
-  let orbit   = ASTEROID_DATA.orbit;
-  let e_orbit = ASTEROID_DATA.earth_orbit;
-  let N       = meta.n_frames;
+  const frm     = meta.frames;
+  const orbit   = meta.orbit;
+  const e_orbit = meta.earth_orbit;
+  const N       = frm.ast_x.length;
+  const N_DAYS  = N * meta.frame_stride_h / 24;
+
+  const start_ms = Date.parse(meta.date_start + 'T00:00:00Z');
+  function frame_ms(fi) { return start_ms + fi * meta.frame_stride_h * 3600000; }
+  function stamp(fi)    { return new Date(frame_ms(fi)).toISOString().slice(0, 16); }
+  const date_end = stamp(N - 1).slice(0, 10);
+
+  // rotations since t0, shifted by whole turns so the first frame lies in [0, 1)
+  function rotations(fi) { return (frame_ms(fi) / 86400000 + 2440587.5 - meta.t0_jd) * 24 / meta.period_h; }
+  const first_turn = Math.floor(rotations(0));
+  frm.cum_ph = Array.from({ length: N }, function (_, fi) { return rotations(fi) - first_turn; });
+  frm.rot_ph = frm.cum_ph.map(function (p) { return p % 1; });
 
   // ---
   const C_BG     = '#07091a';
@@ -20,7 +36,7 @@
   const C_AST    = '#ffee00';
   const C_EARTH  = '#3a7fd4';
   const C_TEXT   = '#e2ddd4';
-  const C_DIM    = 'rgba(226,221,212,0.45)';
+  const C_DIM    = tint('text', 0.45);
   const C_GRID   = '#0d0f20';
 
   // ---
@@ -47,8 +63,9 @@
   }
 
   // ---
-  let HEADER_H  = 44;
-  const CTRL_H    = 46;
+  // the strips' heights are set in css/asteroid_observer.css
+  const HEADER_H  = document.getElementById('header').offsetHeight;
+  const CTRL_H    = document.getElementById('controls').offsetHeight;
   let SCENE_W   = 0;   // left panel width (= W on mobile portrait)
   let SCENE_H   = 0;   // scene panel height (< CONTENT_H on mobile portrait)
   let RIGHT_X   = 0;   // start of right panel
@@ -124,7 +141,7 @@
     if (MOBILE_PORTRAIT) {
       // Portrait: scene on top, info panel stacked below
       SCENE_W = W;
-      SCENE_H = Math.floor(CONTENT_H * 0.36);
+      SCENE_H = Math.floor(CONTENT_H * 0.40);
       RIGHT_X = 0;
       RIGHT_W = W;
 
@@ -202,7 +219,6 @@
     // rebuild precomputed caches (stars, orbit path, timeline)
     build_stars();
     build_orbit_cache();
-    build_timeline_cache();
   }
 
   // ---
@@ -214,7 +230,6 @@
       return ((t ^ t >>> 14) >>> 0) / 4294967296;
     };
   }
-  const rng = mulberry32(42);
 
   // ---
   // stars generated on a sphere of radius 6.8 AU (beyond orbit boundary).
@@ -273,7 +288,6 @@
 
   // ---
   let orbit_oc    = null;  // asteroid background orbit arc
-  let timeline_oc = null;  // phase + night raster strip
 
   function build_orbit_cache() {
     orbit_oc = document.createElement('canvas');
@@ -302,7 +316,7 @@
     // earth orbit arc (thin blue circle)
     oc.save();
     oc.globalAlpha = 0.30;
-    oc.strokeStyle = '#3a7fd4';
+    oc.strokeStyle = C_EARTH;
     oc.lineWidth = 1.2;
     const en = e_orbit.x.length;
     oc.beginPath();
@@ -317,23 +331,18 @@
     oc.restore();
   }
 
-  function compute_is_night(fi) {
-    // rotates observatory arm with Earth's sidereal period + I12 longitude offset
-    const t_h   = fi * meta.frame_stride_h;
-    const lon   = meta.obs_lon_deg * Math.PI / 180;
-    const arm   = (t_h / 23.9345) * 2 * Math.PI + lon;
-    let ex    = frm.ear_x[fi], ey = frm.ear_y[fi];
-    const e_len = Math.sqrt(ex*ex + ey*ey);
-    if (e_len < 1e-9) return false;
-    const anti   = Math.atan2(-ey, -ex);
-    const diff   = ((arm - anti) + Math.PI) % (2*Math.PI) - Math.PI;
-    return Math.abs(diff) < Math.PI / 2;
+  // unit vector to the zenith at the observatory, in the frame of the positions (equatorial J2000)
+  function zenith(fi) {
+    const days = frame_ms(fi) / 86400000 + 2440587.5 - 2451545.0;
+    const gmst = 280.46061837 + 360.98564736629 * days;   // Greenwich sidereal angle, deg
+    const lst  = (gmst + meta.observatory.lon_deg) * Math.PI / 180;
+    const lat  = meta.observatory.lat_deg * Math.PI / 180;
+    return [Math.cos(lat) * Math.cos(lst), Math.cos(lat) * Math.sin(lst), Math.sin(lat)];
   }
 
-  function build_timeline_cache() {
-    // timeline_oc is not used for drawing anymore (rolling window is live)
-    // kept as a no-op so resize() calls remain valid
-    timeline_oc = null;
+  // night: the sun is below the horizon. The sun lies at minus the earth's position.
+  function compute_is_night(fi) {
+    return v_dot(zenith(fi), [frm.ear_x[fi], frm.ear_y[fi], frm.ear_z[fi]]) > 0;
   }
 
   // ---
@@ -477,7 +486,7 @@
     ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(p[0], p[1], 14, 0, 2*Math.PI); ctx.fill();
     // label
     ctx.save(); ctx.fillStyle = 'rgba(255,220,60,0.55)';
-    ctx.font = '9px JetBrains Mono, monospace';
+    ctx.font = '11px JetBrains Mono, monospace';
     ctx.fillText('\u2609', p[0]+16, p[1]-10); ctx.restore();
   }
 
@@ -525,14 +534,14 @@
       draw_line3d(ast, ear,     'rgba(60,127,212,0.45)', 1.5, [6,4]);
       draw_arc3d(arc.pts, 'rgba(255,255,255,0.88)', 1.8);
       ctx.save();
-      ctx.font      = '10px JetBrains Mono, monospace';
+      ctx.font      = '11px JetBrains Mono, monospace';
       ctx.fillStyle = 'rgba(255,255,255,0.80)';
       const lp = proj_px(arc.label[0], arc.label[1], arc.label[2]);
       ctx.fillText('\u03b1\u202f' + arc.alpha_deg.toFixed(1) + '\u00b0', lp[0], lp[1]);
       ctx.restore();
     }
 
-    // telescope arm at I12
+    // telescope arm at the observatory
     draw_telescope(fi, ear);
 
     // earth
@@ -576,16 +585,10 @@
   }
 
   function draw_telescope(fi, ear) {
-    const t_h   = fi * meta.frame_stride_h;
-    const lon   = meta.obs_lon_deg * Math.PI / 180;
-    const arm   = (t_h / 23.9345) * 2 * Math.PI + lon;
     const r_arm = 0.18;
-    const tip   = [ear[0] + r_arm*Math.cos(arm), ear[1] + r_arm*Math.sin(arm), ear[2]];
-
-    let ex    = ear[0], ey = ear[1];
-    const anti  = Math.atan2(-ey, -ex);
-    const diff  = ((arm - anti) + Math.PI) % (2*Math.PI) - Math.PI;
-    const night = Math.abs(diff) < Math.PI / 2;
+    const up    = zenith(fi);
+    const tip   = [ear[0] + r_arm*up[0], ear[1] + r_arm*up[1], ear[2] + r_arm*up[2]];
+    const night = night_cache[fi] === 1;
     let col   = night ? '#00ff88' : '#ff8800';
 
     draw_line3d(ear, tip, col, 3, []);
@@ -650,7 +653,7 @@
 
     // tick marks at phase 0, 0.25, 0.5, 0.75, gap_start
     ctx.save();
-    ctx.font = '8px JetBrains Mono, monospace';
+    ctx.font = '11px JetBrains Mono, monospace';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     [[0,'0'],[0.25,'0.25'],[0.5,'0.50'],[0.75,'0.75'],[gs, gs.toFixed(2)]].forEach(function(pair) {
       let ph = pair[0], lbl = pair[1];
@@ -689,19 +692,19 @@
 
     // phase label inside dial
     ctx.save();
-    ctx.font      = '9px JetBrains Mono, monospace';
+    ctx.font      = '11px JetBrains Mono, monospace';
     ctx.textAlign = 'center'; ctx.fillStyle = C_DIM;
-    ctx.fillText('P = ' + meta.period_h + ' h', cx, cy + R * 0.35);
+    ctx.fillText('P = ' + meta.period_h + ' h', cx, cy + R * 0.22);
     ctx.fillStyle = in_gap ? C_GAP : C_COVER;
-    ctx.font = '10px JetBrains Mono, monospace';
-    ctx.fillText('\u03c6 = ' + rot_ph.toFixed(3), cx, cy + R * 0.50);
-    ctx.fillStyle = C_DIM; ctx.font = '8px JetBrains Mono, monospace';
-    ctx.fillText(in_gap ? '[ gap ]' : '[ covered ]', cx, cy + R * 0.63);
+    ctx.font = '11px JetBrains Mono, monospace';
+    ctx.fillText('\u03c6 = ' + rot_ph.toFixed(3), cx, cy + R * 0.39);
+    ctx.fillStyle = C_DIM; ctx.font = '11px JetBrains Mono, monospace';
+    ctx.fillText(in_gap ? '[ gap ]' : '[ covered ]', cx, cy + R * 0.56);
     ctx.restore();
 
     // title above dial
     ctx.save();
-    ctx.font      = '9px JetBrains Mono, monospace';
+    ctx.font      = '11px JetBrains Mono, monospace';
     ctx.textAlign = 'center'; ctx.fillStyle = C_DIM;
     ctx.fillText('Rotational phase', cx, dial_panel_top + 18);
     ctx.restore();
@@ -714,12 +717,7 @@
     const delta   = v_norm(v_sub(ast, ear));
     const arc     = compute_arc(ast, ear);
     const alpha_s = arc ? arc.alpha_deg.toFixed(1) + '\u00b0' : '—';
-    const night   = compute_is_night(fi);
-    const rot_ph  = frm.rot_ph[fi];
-    const in_gap  = rot_ph >= meta.gap_start_ph && rot_ph < meta.gap_end_ph;
-
     const y0    = HUD_Y;
-    const mid   = RIGHT_X + RIGHT_W / 2;
     const line  = 16;
 
     // HUD zone background
@@ -734,7 +732,7 @@
     ];
 
     ctx.save();
-    ctx.font      = '10px JetBrains Mono, monospace';
+    ctx.font      = '11px JetBrains Mono, monospace';
     ctx.textAlign = 'left';
     // vertically center the two rows within the HUD zone
     const block_h = entries.length * line;
@@ -743,9 +741,9 @@
       ctx.fillStyle = C_DIM;   ctx.fillText(e[0] + ' = ', RIGHT_X + 14, y);
       ctx.fillStyle = C_TEXT;  ctx.fillText(e[1], RIGHT_X + 42, y);
       if (e[2]) {
-        ctx.fillStyle = C_DIM; ctx.font = '8px JetBrains Mono, monospace';
+        ctx.fillStyle = C_DIM; ctx.font = '11px JetBrains Mono, monospace';
         ctx.fillText(e[2], RIGHT_X + 42 + ctx.measureText(e[1]).width + 6, y);
-        ctx.font = '10px JetBrains Mono, monospace';
+        ctx.font = '11px JetBrains Mono, monospace';
       }
       y += line;
     });
@@ -776,7 +774,7 @@
 
     // title
     ctx.save();
-    ctx.font = '9px JetBrains Mono, monospace';
+    ctx.font = '11px JetBrains Mono, monospace';
     ctx.fillStyle = C_DIM; ctx.textAlign = 'left';
     ctx.fillText('Observability \u00b7 \u00b17 days', x0, TIME_Y + 12);
     ctx.restore();
@@ -819,7 +817,7 @@
 
     // date ticks: mark day boundaries that fall in the window
     ctx.save();
-    ctx.font = '9px JetBrains Mono, monospace';
+    ctx.font = '11px JetBrains Mono, monospace';
     ctx.fillStyle = C_DIM;
     ctx.strokeStyle = 'rgba(96,96,144,0.4)';
     ctx.lineWidth = 0.7;
@@ -828,8 +826,8 @@
     const date_start = new Date(meta.date_start + 'T00:00:00Z');
     const frames_per_day = 24 / meta.frame_stride_h;
     let last_label_x = -999;
-    const min_label_gap = MOBILE_PORTRAIT ? 52 : 28;
-    for (let d = 0; d <= meta.n_days; d++) {
+    const min_label_gap = MOBILE_PORTRAIT ? 60 : 48;
+    for (let d = 0; d <= N_DAYS; d++) {
       const fi_d = Math.round(d * frames_per_day);
       if (fi_d < fi_min || fi_d > fi_max) continue;
       const tx = Math.round(x0 + (fi_d - fi_min) / (fi_max - fi_min) * (W - 1));
@@ -845,7 +843,7 @@
 
     // legend
     ctx.save();
-    ctx.font = '8px JetBrains Mono, monospace';
+    ctx.font = '11px JetBrains Mono, monospace';
     ctx.textAlign = 'left';
     ctx.fillStyle = C_COVER;
     ctx.fillText('coverage', x0 + 2, PHASE_Y + PHASE_H + 9);
@@ -920,7 +918,7 @@
     ctx.restore();
 
     // update date label
-    document.getElementById('date-label').textContent = frm.timestamps[fi];
+    document.getElementById('date-label').textContent = stamp(fi);
     document.getElementById('scrub').value = fi;
   }
 
@@ -975,11 +973,6 @@
   document.getElementById('btn-plus-1d').addEventListener('click',  function () { step_by(frames_per_day); });
 
   const scrub = document.getElementById('scrub');
-  let scrubbing = false;
-  scrub.addEventListener('mousedown', function () { scrubbing = true; });
-  scrub.addEventListener('touchstart', function () { scrubbing = true; });
-  window.addEventListener('mouseup', function () { scrubbing = false; });
-  window.addEventListener('touchend', function () { scrubbing = false; });
   scrub.addEventListener('input', function () {
     const fi = parseInt(scrub.value);
     cur_fi = fi;
@@ -996,11 +989,11 @@
     document.getElementById('header-title').textContent =
       meta.asteroid_id + '\u202f' + meta.asteroid_name.toUpperCase() +
       '\u202f\u00b7\u202f' +
-      meta.date_start + '\u202f\u2013\u202f' + meta.date_end;
+      meta.date_start + '\u202f\u2013\u202f' + date_end;
 
     // update info panel subtitle with actual date range
     const sub = document.getElementById('info-subtitle');
-    if (sub) sub.textContent = 'Phase Angle \u00b7 Illumination Geometry \u00b7 ' + meta.date_start + ' \u2013 ' + meta.date_end;
+    if (sub) sub.textContent = 'Phase Angle \u00b7 Illumination Geometry \u00b7 ' + meta.date_start + ' \u2013 ' + date_end;
 
     // init hand angle from first frame
     hand_angle = -Math.PI/2 + frm.cum_ph[0] * 2 * Math.PI;
@@ -1032,5 +1025,4 @@
   } else {
     setTimeout(init, 400);
   }
-
-}());
+}

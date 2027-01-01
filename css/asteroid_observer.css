@@ -1,7 +1,7 @@
 /* page-specific tokens (subpages.css provides the shared set) */
 :root {
   --mono:     'JetBrains Mono', monospace;
-  --divider:  rgba(196, 162, 88, 0.18);
+  --divider:  rgb(var(--gold-rgb) / 0.18);
 }
 
 html { height: 100%; background: var(--bg); }
@@ -14,6 +14,13 @@ body {
   flex-direction: column;
   overflow-x: hidden;
   overflow-y: auto;
+}
+
+/* main carries the column so the sim fills the space under the text */
+#main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 /*  site nav  */
@@ -39,7 +46,7 @@ nav a { pointer-events: auto; }
 #info-subtitle {
   grid-column: 1 / -1;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
+  font-size: 11px;
   color: var(--text-dim);
 }
 #info-body {
@@ -55,7 +62,7 @@ nav a { pointer-events: auto; }
   grid-column: 2;
   grid-row: 2;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
+  font-size: 11px;
   letter-spacing: 0.03em;
   line-height: 1.65;
   color: var(--text-dim);
@@ -95,7 +102,7 @@ nav a { pointer-events: auto; }
   display: flex;
   align-items: center;
   padding: 0 20px;
-  background: rgba(7,9,26,0.7);
+  background: rgb(var(--bg-rgb) / 0.7);
   border-bottom: 1px solid var(--panel-border);
   pointer-events: none;
   backdrop-filter: blur(6px);
@@ -104,15 +111,15 @@ nav a { pointer-events: auto; }
 #header-title {
   margin: 0;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 500;
   color: var(--text-dim);
 }
 #header-right {
   margin-left: auto;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 9px;
-  color: rgba(226,221,212,0.40);
+  font-size: 11px;
+  color: rgb(var(--text-rgb) / 0.40);
   letter-spacing: 0.08em;
 }
 
@@ -125,7 +132,7 @@ nav a { pointer-events: auto; }
   align-items: center;
   gap: 5px;
   padding: 0 16px;
-  background: rgba(7,9,26,0.92);
+  background: rgb(var(--bg-rgb) / 0.92);
   border-top: 1px solid var(--panel-border);
   backdrop-filter: blur(6px);
   z-index: 10;
@@ -133,11 +140,11 @@ nav a { pointer-events: auto; }
 
 .spd-btn {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 400;
   color: var(--text-dim);
   background: transparent;
-  border: 1px solid rgba(226,221,212,0.12);
+  border: 1px solid rgb(var(--text-rgb) / 0.12);
   padding: 4px 10px;
   cursor: pointer;
   letter-spacing: 0.06em;
@@ -145,12 +152,12 @@ nav a { pointer-events: auto; }
   white-space: nowrap;
   user-select: none;
 }
-.spd-btn:hover { color: var(--text); border-color: var(--panel-border); background: rgba(196,162,88,0.04); }
+.spd-btn:hover { color: var(--text); border-color: var(--panel-border); background: rgb(var(--gold-rgb) / 0.04); }
 .spd-btn.active { color: var(--gold); border-color: var(--gold-dim); }
-.spd-btn.pause-btn { color: rgba(226,221,212,0.45); border-color: rgba(226,221,212,0.10); }
+.spd-btn.pause-btn { color: rgb(var(--text-rgb) / 0.45); border-color: rgb(var(--text-rgb) / 0.10); }
 .spd-btn.pause-btn.active { color: #ff6b7a; border-color: rgba(255,24,85,0.3); }
-.spd-btn.step-btn { color: rgba(226,221,212,0.50); padding: 4px 8px; }
-.spd-btn.step-btn:hover { color: var(--gold); border-color: var(--gold-dim); background: rgba(196,162,88,0.04); }
+.spd-btn.step-btn { color: rgb(var(--text-rgb) / 0.50); padding: 4px 8px; }
+.spd-btn.step-btn:hover { color: var(--gold); border-color: var(--gold-dim); background: rgb(var(--gold-rgb) / 0.04); }
 
 .sep { width: 1px; height: 18px; background: var(--panel-border); flex-shrink: 0; }
 
@@ -167,7 +174,7 @@ nav a { pointer-events: auto; }
   flex: 1;
   height: 2px;
   appearance: none;
-  background: rgba(196,162,88,0.18);
+  background: rgb(var(--gold-rgb) / 0.18);
   outline: none;
   cursor: pointer;
   border-radius: 1px;
@@ -191,7 +198,7 @@ nav a { pointer-events: auto; }
 
 #date-label {
   font-family: var(--mono);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--gold);
   letter-spacing: 0.06em;
   min-width: 136px;
@@ -204,19 +211,19 @@ nav a { pointer-events: auto; }
 @media (max-width: 740px) {/* tighter nav */
 
 
-  /* collapse info panel to subtitle line only, body + note hidden */
+  /* one column: subtitle, explanation, note */
   #info-panel {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
-    padding: 52px 22px 14px;
-    row-gap: 0;
+    padding: 68px 22px 20px;
+    row-gap: 12px;
   }
   #info-subtitle {
     grid-column: 1; grid-row: 1;
     white-space: normal;
   }
-  #info-body { display: none; }
-  #info-note { display: none; }
+  #info-body { font-size: 15.5px; }
+  #info-note { grid-column: 1; grid-row: 3; }
 
   /* sim header: hide coordinate label */
   #header-right { display: none; }
@@ -225,6 +232,6 @@ nav a { pointer-events: auto; }
   #controls { padding: 0 12px; gap: 4px; }
   .spd-btn.hide-mobile { display: none; }
   .spd-btn.step-btn    { display: none; }
-  #date-label { min-width: 90px; font-size: 9px; }
+  #date-label { min-width: 90px; font-size: 11px; }
 
-  #sim-wrap { min-height: 400px; }}
+  #sim-wrap { min-height: 800px; }}

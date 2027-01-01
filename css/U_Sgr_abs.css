@@ -76,7 +76,7 @@ figure#usgr-sim {
 .usgr-hud-label {
   font-family: 'JetBrains Mono', monospace;
   font-size: 9px;
-  color: rgba(226,221,212,0.35);
+  color: rgb(var(--text-rgb) / 0.35);
 }
 .usgr-hud-val {
   font-family: 'JetBrains Mono', monospace;
@@ -99,3 +99,17 @@ figure#usgr-sim {
   #usgr-plot { height: 280px; }
   #usgr-hud { top: 10px; right: 10px; gap: 6px; }
   .usgr-hud-val { font-size: 11px; }}
+
+#usgr-play {
+  position:absolute;
+  top:12px;
+  left:12px;
+  z-index:5;
+  font-family:'JetBrains Mono',monospace;
+  font-size:10px;
+  padding:5px 10px;
+  background:rgb(var(--bg-rgb) / 0.7);
+  border:1px solid rgba(255,255,255,0.25);
+  color:rgba(255,255,255,0.7);
+  cursor:pointer;
+}

@@ -7,13 +7,18 @@
 
 /* tokens */
 :root {
+  /* channels, for see-through tints: rgb(var(--gold-rgb) / 0.4) */
+  --bg-rgb:       7 9 26;
+  --gold-rgb:     196 162 88;
+  --text-rgb:     226 221 212;
+  --blue-rgb:     120 165 210;
   --bg:           #07091a;
   --gold:         #c4a258;
-  --gold-dim:     rgba(196, 162, 88, 0.25);
+  --gold-dim:     rgb(var(--gold-rgb) / 0.25);
   --text:         #e2ddd4;
-  --text-dim:     rgba(226, 221, 212, 0.72);
-  --panel:        rgba(7, 9, 26, 0.84);
-  --panel-border: rgba(196, 162, 88, 0.18);
+  --text-dim:     rgb(var(--text-rgb) / 0.72);
+  --panel:        rgb(var(--bg-rgb) / 0.84);
+  --panel-border: rgb(var(--gold-rgb) / 0.18);
   --blue:         #78a5d2;
   /* semantic status colors — one value each, shared by every sim/HUD surface
      (deferred.css carries the same pair for the homepage; keep them in sync) */
@@ -82,7 +87,7 @@ nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: linear-gradient(to bottom, rgba(7, 9, 26, 0.97) 0%, rgba(7, 9, 26, 0.97) 75%, transparent 100%);
+  background: linear-gradient(to bottom, rgb(var(--bg-rgb) / 0.97) 0%, rgb(var(--bg-rgb) / 0.97) 75%, transparent 100%);
 }
 
 .nav-name {
@@ -131,9 +136,6 @@ nav {
 }
 
 /* full variant for poster-embed pages (e.g. ccd_calibration) */
-.article-wrap.article-wrap--full {
-  max-width: 1200px;
-}
 
 .article-meta {
   font-family: 'JetBrains Mono', monospace;
@@ -212,29 +214,17 @@ nav {
   text-underline-offset: 3px;
 }
 
-/* footnote reference links (standardized pattern) */
-a.footnote-ref {
-  color: var(--blue);
-  text-decoration: none;
-}
-a.footnote-ref:hover {
-  text-decoration: underline;
-}
-
 /* figs */
-.article-figure,
 .article-body figure {
   margin: 2em 0;
   display: block;
 }
-.article-figure img,
 .article-body figure img {
   width: 100%;
   height: auto;
   display: block;
   border: 1px solid var(--panel-border);
 }
-.article-figure figcaption,
 .article-body figcaption {
   font-family: 'JetBrains Mono', monospace;
   font-size: 11px;
@@ -272,6 +262,11 @@ sup a:hover { text-decoration: underline; }
   margin-bottom: 0.75em;
   line-height: 1.6;
 }
+/* source links sit in running text; back-arrows don't need the cue */
+.footnotes li a:not(.fn-back):not(.footnote-back) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .footnote-back {
   color: var(--blue);
   text-decoration: none;
@@ -303,7 +298,7 @@ sup a:hover { text-decoration: underline; }
   display: inline-block; /* keep a DOI on one line unless it is wider than the column */
   max-width: 100%;
   text-indent: 0;
-  color: rgba(196, 162, 88, 0.75);
+  color: rgb(var(--gold-rgb) / 0.75);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -377,7 +372,7 @@ sup a:hover { text-decoration: underline; }
    .data-table--kv is a two-column parameter list: muted label, value on the right. */
 .data-table { width: 100%; border-collapse: collapse; font-family: 'JetBrains Mono', monospace; font-size: 12px; }
 .data-table th { text-align: right; color: var(--gold); font-weight: 400; padding: 10px 0 10px 16px; border-bottom: 1px solid var(--panel-border); white-space: nowrap; }
-.data-table td { text-align: right; padding: 9px 0 9px 16px; border-bottom: 1px solid rgba(196,162,88,0.08); color: var(--text-dim); vertical-align: top; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.data-table td { text-align: right; padding: 9px 0 9px 16px; border-bottom: 1px solid rgb(var(--gold-rgb) / 0.08); color: var(--text-dim); vertical-align: top; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .data-table th:first-child, .data-table td:first-child { text-align: left; padding-left: 0; }
 .data-table .l { text-align: left; }
 .data-table td.v { color: var(--text); }
@@ -499,6 +494,23 @@ html.has-section-nav { scroll-behavior: smooth; }
   .bibliography { border-top-color: #ccc; }
   .bibliography a { color: #7a5c10; }
 }
+/* mode guide (cep1347, astcadence-aas248) */
+.mode-item {
+  display: flex;
+  gap: 20px;
+  padding: 16px 0;
+  border-bottom: 1px solid rgb(var(--gold-rgb) / 0.08);
+}
+.mode-item:first-child { border-top: 1px solid rgb(var(--gold-rgb) / 0.08); }
+.mode-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--gold);
+  width: 90px;
+  flex-shrink: 0;
+  padding-top: 3px;
+}
+
 /* utility: visually hidden but accessible to screen readers */
 .sr-only {
   position: absolute;

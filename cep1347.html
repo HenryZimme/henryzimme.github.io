@@ -21,13 +21,13 @@
   <meta name="twitter:image" content="https://www.henryzimmerman.net/assets/og/cep1347.jpg">
   <link rel="canonical" href="https://www.henryzimmerman.net/cep1347">
   <meta name="theme-color" content="#07091a">
-  <link rel="icon" href="https://www.henryzimmerman.net/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/eb-garamond-latin-400-normal.woff2">
   <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/fonts/eb-garamond-latin-400-italic.woff2">
-  <link rel="stylesheet" href="/css/fonts.css?v=82">
-  <link rel="stylesheet" href="/css/subpages.css?v=82">
-  <link rel="stylesheet" href="/css/sim.css?v=82">
-  <link rel="stylesheet" href="/css/cep1347.css?v=82">
+  <link rel="stylesheet" href="/css/fonts.css?v=84">
+  <link rel="stylesheet" href="/css/subpages.css?v=84">
+  <link rel="stylesheet" href="/css/sim.css?v=84">
+  <link rel="stylesheet" href="/css/cep1347.css?v=84">
   <link rel="manifest" href="/site.webmanifest">
   <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
   <script type="application/ld+json">
@@ -69,9 +69,6 @@
     <a href="/#research" class="nav-back">← Back to Research</a>
   </nav>
 
-  <div id="film-watermark">henryzimmerman.net &nbsp;&middot;&nbsp; OGLE-LMC-CEP-1347 &nbsp;&middot;&nbsp; 2026</div>
-  <div id="film-diag" aria-hidden="true"></div>
-
   <main id="main" tabindex="-1">
 
   <section id="cepheid-sim" aria-label="Interactive simulation of OGLE-LMC-CEP-1347">
@@ -81,7 +78,7 @@
     <h2 class="sim-title">OGLE-LMC-CEP-1347</h2>
     <div class="sim-rule"></div>
     <p class="sim-body">
-      The binary Cepheid I spent the past few months studying. This is built from real Fourier fits to six years of OGLE photometry; the same light curve I used to search for non-radial modes. Orbital mode runs the 58.85-day orbit in two minutes, with the Cepheid pulsing at its true rate, about 85 times per orbit. Pulsation mode slows a single 16.6-hour pulsation down to 3.5 seconds.
+      The binary Cepheid I spent the past few months studying. This is built from real Fourier fits to six years of OGLE photometry; the same light curve I used to search for non-radial modes. That search turned up a signal, but it was a <a class="sim-cite" href="/1347_methods">1-year sampling alias</a>, not the star. Orbital mode runs the 58.85-day orbit in two minutes, with the Cepheid pulsing at its true rate, about 85 times per orbit. Pulsation mode slows a single 16.6-hour pulsation down to 3.5 seconds.
     </p>
   </div>
 
@@ -89,7 +86,7 @@
   <div id="hud-table">
     <div class="hud-inner">
       <div class="hud-row"><span class="hud-label">V-band mag</span><span id="hud-mag" class="hud-val hud-val--text">--</span></div>
-      <div class="hud-row"><span class="hud-label">T<sub>eff</sub> Cepheid</span><span style="display:flex;align-items:center;gap:6px;"><span id="hud-teff" class="hud-val hud-val--red">-- K</span><span id="hud-teff-swatch" style="display:inline-block;width:9px;height:9px;border-radius:50%;flex-shrink:0;transition:background 0.3s;"></span></span></div>
+      <div class="hud-row"><span class="hud-label">T<sub>eff</sub> Cepheid</span><span class="hud-teff"><span id="hud-teff" class="hud-val hud-val--red">-- K</span><span id="hud-teff-swatch"></span></span></div>
       <div class="hud-row"><span class="hud-label">R&#8321; Cepheid</span><span id="hud-rad" class="hud-val hud-val--green">-- R&#9737;</span></div>
       <div class="hud-row"><span class="hud-label" id="hud-phase-label">&#966;<sub>orb</sub> orbital</span><span id="hud-phase" class="hud-val hud-val--purple">--</span></div>
     </div>
@@ -112,8 +109,8 @@
   <div id="sim-dock">
   <div id="sim-controls">
     <div class="mode-pill">
-      <button id="btn-orbital" class="btn-mode" onclick="window.setMode && window.setMode('orbital')">ORBITAL</button>
-      <button id="btn-pulsation" class="btn-mode" onclick="window.setMode && window.setMode('pulsation')">PULSATION</button>
+      <button id="btn-orbital" class="btn-mode">ORBITAL</button>
+      <button id="btn-pulsation" class="btn-mode">PULSATION</button>
     </div>
     <div class="mode-pill" id="playback-bar">
       <button class="btn-mode" id="btn-play" aria-pressed="true" aria-label="Pause or play the simulation">&#9208; Pause</button>
@@ -208,20 +205,17 @@
 
   <button id="back-to-top" aria-label="Back to top">↑</button>
 
-  <!-- film mode: activated by ?film query param -->
-  <script src="/js/cep1347.js?v=82"></script>
-
   <!-- back to top: delegated to writing-nav.js -->
-  <script src="/js/writing-nav.js?v=82" defer></script>
+  <script src="/js/theme.js?v=84"></script>
+  <script src="/js/writing-nav.js?v=84" defer></script>
 
   <!-- lazy-load sim engine when canvas enters viewport (matches index.html pattern) -->
   <script>
     new IntersectionObserver(function(entries, obs) {
       if (!entries[0].isIntersecting) return;
       obs.disconnect();
-      if (document.documentElement.classList.contains('film-mode')) return; // film-mode loads engine separately
       let s = document.createElement('script');
-      s.src = '/js/cepheid-engine.js?v=82';
+      s.src = '/js/cepheid-engine.js?v=84';
       s.dataset.bootJson = '/data/master_data_boot.json';
       s.dataset.fullJson = '/data/master_data.json';
       document.body.appendChild(s);

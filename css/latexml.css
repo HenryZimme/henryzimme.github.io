@@ -88,7 +88,7 @@ math[display="block"] { overflow-x: auto; max-width: 100%; }
 .ltx_bibliography { margin-top: 60px; }
 .ltx_biblist { list-style: none; padding: 0; margin: 0; }
 .ltx_bibitem { overflow-wrap: anywhere; font-size: 15px; line-height: 1.65; margin-bottom: 0.9em; padding-left: 1.5em; text-indent: -1.5em; color: var(--text-dim); }   /* as .bibliography p */
-.ltx_bibitem a.ltx_href { color: rgba(196, 162, 88, 0.75); border-bottom: none; text-decoration: underline; text-underline-offset: 3px; }
+.ltx_bibitem a.ltx_href { color: rgb(var(--gold-rgb) / 0.75); border-bottom: none; text-decoration: underline; text-underline-offset: 3px; }
 .ltx_bibitem a.ltx_href:hover { color: var(--gold); }
 .ltx_bibtag { display: none; }
 

@@ -12,7 +12,7 @@
     }
     .result-label {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 10px;
+      font-size: 11px;
       color: var(--gold);
       margin-bottom: 8px;
     }

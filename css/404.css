@@ -128,7 +128,7 @@ html { scroll-behavior: smooth; }
       font-size: 12px;
       text-decoration: none;
       padding: 11px 24px;
-      border: 1px solid rgba(226, 221, 212, 0.18);
+      border: 1px solid rgb(var(--text-rgb) / 0.18);
       color: var(--text-dim);
       transition: border-color 0.18s, color 0.18s;
     }
@@ -145,7 +145,7 @@ html { scroll-behavior: smooth; }
       font-family: 'JetBrains Mono', monospace;
       font-size: 10.5px;
       letter-spacing: 0.1em;
-      color: rgba(226, 221, 212, 0.22);
+      color: rgb(var(--text-rgb) / 0.22);
       text-align: right;
       animation: fadein 1.4s 0.6s ease both;
       pointer-events: none;

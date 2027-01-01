@@ -1,13 +1,9 @@
-/* ── real data ─────────────────────────────────────────────────────────── */
-// asteroid 5745: coeffs = [m0, a1,b1, a2,b2, a3,b3, a4,b4]  (4-term Fourier)
-// strongly bimodal lightcurve (A2/A1 = 13.0, amp = 0.82 mag, RMS = 0.034); P = 4.087 h
-// in the cross-validation, uniform N=8 fails on 100% of seeds; optimized succeeds on 100%
+/* ── data ──────────────────────────────────────────────────────────────── */
+// the five asteroids, with their 4-term Fourier light curves, are in data/astcadence_corpus.json
 // note that there is a strong observational bias in this corpus, for a debiased sample use
 // the Masiero+ (2009) TALCS data (email him, it's not available online) to debias
-let COEFFS=[16.281164,0.028503766,0.0082109707,-0.045571083,-0.38347533,
-              -0.0034659032,-0.0019526051,-0.073798858,0.0037193281];
-let P_TRUE=4.087;                  // hours (current object)
-const NIGHT=8.0; let SIGMA=0.04;
+let COEFFS, P_TRUE, SIGMA;         // current object, set by applyObject
+const NIGHT=8.0;
 // real CMA-ES optimized cadences (hours within night), short-period bin
 const OPT={
   8 :{t:[0,0.6178,1.3936,2.7067,3.8330,6.0118,6.8462,8.0000], ar:0.590},
@@ -15,18 +11,11 @@ const OPT={
   10:{t:[0,1.1051,1.5405,2.6623,3.4383,5.9040,6.5359,6.9400,7.4344,8.0000], ar:0.508},
 };
 const uniform=n=>Array.from({length:n},(_,i)=>i*NIGHT/(n-1));
-// uniform-baseline holdout A_R (short bin) for the HUD readout — matches the headline table
-const AR_UNIFORM = {8:0.693, 9:0.631, 10:0.574};
 
 /* ── math ──────────────────────────────────────────────────────────────── */
 const TAU=2*Math.PI;
 function truthMag(ph){let m=COEFFS[0];for(let k=1;k<=4;k++)
   m+=COEFFS[2*k-1]*Math.cos(TAU*k*ph)+COEFFS[2*k]*Math.sin(TAU*k*ph);return m;}
-// zero-mean light-curve template (the known shape) for matched-template periodogram
-let TMEAN=0;
-function recomputeTMEAN(){let s=0,M=2000;for(let i=0;i<M;i++)s+=truthMag(i/M);TMEAN=s/M;}
-recomputeTMEAN();
-const shape=ph=>truthMag(ph)-TMEAN;
 // deterministic noise for the single displayed realization (fixed seed)
 const SEED=20260616;
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
@@ -82,7 +71,6 @@ function pipeline(times){
   // entropy of the Boltzmann posterior over the contending peaks → effective number of candidate periods
   const w=keep.map(i=>post[i]),Z=w.reduce((a,b)=>a+b,0)||1;
   const p=w.map(v=>v/Z);let H=0;for(const pi of p)if(pi>1e-12)H-=pi*Math.log(pi);
-  const eH=keep.length?Math.exp(H):1;
   let ai=0;for(let i=1;i<power.length;i++)if(power[i]>power[ai])ai=i;
   const peaks=keep.map(i=>({P:periods[i],pw:power[i]}));
   return{obs,power,post,H,argP:periods[ai],peaks};
@@ -108,7 +96,7 @@ function drawPeriodogram(power,peaks,foldP,argP,col,post){
   const Xp=P=>padL+gw*(P-PMIN)/(PMAX-PMIN);
   const Y=v=>padT+gh*(1-v);
   // baseline
-  x.strokeStyle='rgba(226,221,212,.14)';x.lineWidth=1;
+  x.strokeStyle=tint('text', 0.14);x.lineWidth=1;
   x.beginPath();x.moveTo(padL,Y(0));x.lineTo(w-padR,Y(0));x.stroke();
   // true period marker
   x.strokeStyle=css('--gold');x.globalAlpha=.55;x.setLineDash([3,4]);x.lineWidth=1;
@@ -157,7 +145,7 @@ function drawPeriodogram(power,peaks,foldP,argP,col,post){
   x.beginPath();x.moveTo(Xp(foldP),padT);x.lineTo(Xp(foldP),Y(0));x.stroke();
   x.fillStyle=css('--blue');x.beginPath();x.arc(Xp(foldP),padT+3,3,0,TAU);x.fill();
   // axis ticks + labels
-  x.fillStyle='rgba(226,221,212,.5)';x.font="10px 'JetBrains Mono',monospace";
+  x.fillStyle=tint('text', 0.5);x.font="10px 'JetBrains Mono',monospace";
   x.textAlign='center';
   for(let P=3;P<=7;P++)x.fillText(P+'h',Xp(P),h-12);
   x.fillText('trial period (hours)',w/2,h-1);
@@ -171,16 +159,16 @@ function drawPeriodogram(power,peaks,foldP,argP,col,post){
 function drawNight(times,col){
   const{x,w,h}=fit(C.night);x.clearRect(0,0,w,h);
   const padX=14,bw=w-2*padX,cy=h/2-6;
-  x.strokeStyle='rgba(226,221,212,.18)';x.lineWidth=1;
+  x.strokeStyle=tint('text', 0.18);x.lineWidth=1;
   x.beginPath();x.moveTo(padX,cy);x.lineTo(w-padX,cy);x.stroke();
   for(const t of times){const px=padX+bw*t/NIGHT;
     x.strokeStyle=col;x.lineWidth=2;x.beginPath();x.moveTo(px,cy-13);x.lineTo(px,cy+13);x.stroke();
     x.fillStyle=col;x.beginPath();x.arc(px,cy-13,2.4,0,TAU);x.fill();}
   // tick marks + labels at 0, 4, 8 h
-  x.fillStyle='rgba(226,221,212,.45)';x.font="9.5px 'JetBrains Mono',monospace";
+  x.fillStyle=tint('text', 0.45);x.font="9.5px 'JetBrains Mono',monospace";
   x.textAlign='center';
   for(const t of [0,4,8]){const px=padX+bw*t/NIGHT;
-    x.strokeStyle='rgba(226,221,212,.3)';x.beginPath();x.moveTo(px,cy+15);x.lineTo(px,cy+18);x.stroke();
+    x.strokeStyle=tint('text', 0.3);x.beginPath();x.moveTo(px,cy+15);x.lineTo(px,cy+18);x.stroke();
     x.fillText(t+'h',px,cy+28);}
 }
 
@@ -191,10 +179,10 @@ function drawFold(obs,P,col){
   const pad=(hi-lo)*0.18;lo-=pad;hi+=pad;
   const X=ph=>padL+gw*ph, Y=m=>padT+gh*(m-lo)/(hi-lo);
   x.beginPath();for(let i=0;i<=120;i++){const ph=i/120,m=truthMag(ph);i?x.lineTo(X(ph),Y(m)):x.moveTo(X(ph),Y(m));}
-  x.strokeStyle='rgba(226,221,212,.5)';x.lineWidth=1.3;x.stroke();
+  x.strokeStyle=tint('text', 0.5);x.lineWidth=1.3;x.stroke();
   for(const o of obs){const ph=((o.t)/P)%1;
     x.fillStyle=css('--blue');x.beginPath();x.arc(X(ph),Y(o.mag),3,0,TAU);x.fill();
-    x.strokeStyle='rgba(7,9,26,.8)';x.lineWidth=1;x.stroke();}
+    x.strokeStyle=tint('bg', 0.8);x.lineWidth=1;x.stroke();}
   const cols=5,A=[],b=[];for(const o of obs){const ph=((o.t)/P)%1,row=[1];
     for(let k=1;k<=2;k++){row.push(Math.cos(TAU*k*ph));row.push(Math.sin(TAU*k*ph));}A.push(row);b.push(o.mag);}
   const AtA=Array.from({length:cols},()=>Array(cols).fill(0)),Atb=Array(cols).fill(0);
@@ -205,7 +193,7 @@ function drawFold(obs,P,col){
     i?x.lineTo(X(ph),Y(m)):x.moveTo(X(ph),Y(m));}
   x.strokeStyle=css('--gold');x.lineWidth=1.6;x.globalAlpha=.95;x.stroke();x.globalAlpha=1;
   // axis labels
-  x.fillStyle='rgba(226,221,212,.45)';x.font="9.5px 'JetBrains Mono',monospace";
+  x.fillStyle=tint('text', 0.45);x.font="9.5px 'JetBrains Mono',monospace";
   // y ticks: brighter on top → smaller mag at top. show 2 ticks
   x.textAlign='right';
   const lo_disp=lo+pad, hi_disp=hi-pad;       // back out to model mag range
@@ -270,20 +258,10 @@ function morphTo(m){
 }
 
 /* ── corpus + object selector ───────────────────────────────────────────────── */
-const CORPUS_FALLBACK = {
-  "default":"5745",
-  "asteroids":[
-    {"id":"5745","name":"1991 AN","period":4.087,"sigma":0.04,"coeffs":[16.2811636,0.0285038,0.008211,-0.0455711,-0.3834753,-0.0034659,-0.0019526,-0.0737989,0.0037193],"arU":{"8":1.0,"9":0.53,"10":0.3},"arO":{"8":0.0,"9":0.0,"10":0.02}},
-    {"id":"2511","name":"Patterson","period":4.144,"sigma":0.04,"coeffs":[16.6567907,0.0299897,-0.0110949,0.1329018,0.357672,0.0013955,-0.0096949,-0.039707,0.0377514],"arU":{"8":0.92,"9":0.86,"10":0.07},"arO":{"8":0.02,"9":0.0,"10":0.21}},
-    {"id":"65733","name":"1993 PC","period":4.185,"sigma":0.04,"coeffs":[16.2239434,0.028787,-0.0072687,0.2829571,-0.2387903,-0.0112653,0.0110574,-0.0015641,-0.0483316],"arU":{"8":0.73,"9":0.34,"10":0.71},"arO":{"8":0.03,"9":0.0,"10":0.0}},
-    {"id":"852","name":"Wladilena","period":4.613,"sigma":0.04,"coeffs":[14.5422752,0.0417678,0.0348323,0.0006018,-0.0828188,0.0239833,-0.0134262,0.0144974,-0.0113255],"arU":{"8":0.83,"9":0.38,"10":0.44},"arO":{"8":0.68,"9":0.48,"10":0.33}},
-    {"id":"6870","name":"Pauldavies","period":4.487,"sigma":0.04,"coeffs":[16.8314645,-0.0458052,-0.0457754,0.1579157,0.1670717,0.0059002,-0.0113991,-0.0408813,-0.012837],"arU":{"8":0.29,"9":0.32,"10":0.47},"arO":{"8":0.65,"9":0.71,"10":0.27}}
-  ]
-};
-let curObjId='5745';
+let curObjId;
 function applyObject(o){
-  COEFFS=o.coeffs.slice(); P_TRUE=o.period; SIGMA=(o.sigma!=null)?o.sigma:0.04;
-  curObjId=o.id; recomputeTMEAN(); foldP=P_TRUE;
+  COEFFS=o.coeffs.slice(); P_TRUE=o.period; SIGMA=o.sigma;
+  curObjId=o.id; foldP=P_TRUE;
 }
 function buildObjSelector(corpus){
   const btn=document.getElementById('objbtn'), lbl=document.getElementById('objbtn-label'),
@@ -340,17 +318,17 @@ function updatePopView(){
   const bad=css('--red'), good=css('--green'), vio='#a98cd0';
   let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block" font-family="'JetBrains Mono',monospace">`;
   [0,0.25,0.5,0.75,1].forEach(t=>{const x=xf(t);
-    s+=`<line x1="${x}" y1="${top-2}" x2="${x}" y2="${baseY}" stroke="rgba(226,221,212,0.06)"/>`;
-    s+=`<line x1="${x}" y1="${baseY}" x2="${x}" y2="${baseY+4}" stroke="rgba(226,221,212,0.28)"/>`;
-    s+=`<text x="${x}" y="${baseY+15}" fill="rgba(226,221,212,0.45)" font-size="9" text-anchor="middle">${t}</text>`;});
-  s+=`<text x="${(L+R)/2}" y="${H-1}" fill="rgba(226,221,212,0.4)" font-size="9" text-anchor="middle">alias rate A_R  ·  lower is better</text>`;
+    s+=`<line x1="${x}" y1="${top-2}" x2="${x}" y2="${baseY}" stroke="${tint('text', 0.06)}"/>`;
+    s+=`<line x1="${x}" y1="${baseY}" x2="${x}" y2="${baseY+4}" stroke="${tint('text', 0.28)}"/>`;
+    s+=`<text x="${x}" y="${baseY+15}" fill="${tint('text', 0.45)}" font-size="9" text-anchor="middle">${t}</text>`;});
+  s+=`<text x="${(L+R)/2}" y="${H-1}" fill="${tint('text', 0.4)}" font-size="9" text-anchor="middle">alias rate A_R  ·  lower is better</text>`;
   objs.forEach((o,i)=>{
     const u=o.arU[key], v=o.arO[key]; if(u==null||v==null) return;
     const y=top+i*rowH+rowH/2, sel=o.id===curObjId;
-    if(sel && popMode==='all') s+=`<rect x="0" y="${y-rowH/2}" width="${W}" height="${rowH}" fill="rgba(196,162,88,0.08)"/>`;
-    s+=`<text x="${L-10}" y="${y+3}" text-anchor="end" font-size="10" fill="${sel?'#c4a258':'rgba(226,221,212,0.6)'}">${o.id}</text>`;
-    s+=`<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="rgba(226,221,212,0.06)"/>`;
-    s+=`<line x1="${xf(u)}" y1="${y}" x2="${xf(v)}" y2="${y}" stroke="rgba(226,221,212,0.32)" stroke-width="1.6"/>`;
+    if(sel && popMode==='all') s+=`<rect x="0" y="${y-rowH/2}" width="${W}" height="${rowH}" fill="${tint('gold', 0.08)}"/>`;
+    s+=`<text x="${L-10}" y="${y+3}" text-anchor="end" font-size="10" fill="${sel?'#c4a258':tint('text', 0.6)}">${o.id}</text>`;
+    s+=`<line x1="${L}" y1="${y}" x2="${R}" y2="${y}" stroke="${tint('text', 0.06)}"/>`;
+    s+=`<line x1="${xf(u)}" y1="${y}" x2="${xf(v)}" y2="${y}" stroke="${tint('text', 0.32)}" stroke-width="1.6"/>`;
     s+=`<circle cx="${xf(u)}" cy="${y}" r="4" fill="${bad}"/>`;
     s+=`<circle cx="${xf(v)}" cy="${y}" r="4.5" fill="${good}"/>`;
     if(hasCustom && cust[o.id]!=null) s+=`<circle cx="${xf(cust[o.id])}" cy="${y}" r="3.4" fill="${vio}" stroke="#0b0e1f" stroke-width="0.8"/>`;
@@ -515,51 +493,10 @@ C.pg.addEventListener('keydown',ev=>{
 });
 
 /* boot: load corpus → open on uniform (the ambiguous case); advancing is the reader's move */
-addEventListener('resize',()=>renderTimes(timesFor(mode,N),mode));
 window.addEventListener('load',()=>{
-  fetch('data/astcadence_corpus.json').then(r=>r.ok?r.json():Promise.reject())
-    .then(initCorpus).catch(()=>initCorpus(CORPUS_FALLBACK));
+  fetch('/data/astcadence_corpus.json').then(r=>r.ok?r.json():Promise.reject(new Error('HTTP '+r.status)))
+    .then(corpus=>{ initCorpus(corpus); addEventListener('resize',()=>renderTimes(timesFor(mode,N),mode)); })
+    .catch(err=>{ console.error('corpus:',err); document.getElementById('objbtn-label').textContent='Data did not load'; });
 });
 
 /* back-to-top: handled by writing-nav.js (shared, 400px threshold) */
-
-/* sticky section nav: appears once you scroll past the hero, highlights active section */
-(function(){
-  const nav=document.getElementById('section-nav'); if(!nav) return;
-  nav.hidden=false;
-  const links=[...nav.querySelectorAll('a[data-section]')];
-  const ids=links.map(a=>a.dataset.section);
-  const targets=ids.map(id=>document.getElementById(id)).filter(Boolean);
-  // appear when the sandbox section has scrolled off the bottom (past the population view)
-  const sandboxEl=document.getElementById('sim-section');
-  const setVisible=()=>{
-    const bottom = sandboxEl ? sandboxEl.getBoundingClientRect().bottom : 800;
-    nav.dataset.visible = bottom < 80 ? 'true' : 'false';
-  };
-  setVisible(); addEventListener('scroll', setVisible, {passive:true});
-  // active highlight: section closest to top of viewport (allowing for nav height)
-  const setActive=()=>{
-    let active=null, bestDist=Infinity;
-    const probe=120;
-    for(const t of targets){
-      const r=t.getBoundingClientRect();
-      if(r.top<=probe){
-        const d=probe-r.top;
-        if(d<bestDist){bestDist=d; active=t.id;}
-      }
-    }
-    if(!active && targets[0]) active=targets[0].id;
-    links.forEach(a=>{
-      if(a.dataset.section===active) a.setAttribute('aria-current','true');
-      else a.removeAttribute('aria-current');
-    });
-  };
-  setActive(); addEventListener('scroll', setActive, {passive:true});
-  // sandbox is the first section: scroll to the true page top, not to its offset
-  const top=links.find(a=>a.dataset.section==='sim-section');
-  if(top) top.addEventListener('click',e=>{
-    e.preventDefault();
-    scrollTo({top:0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'});
-    history.replaceState(null,'','#sim-section');
-  });
-})();
